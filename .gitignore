@@ -1,0 +1,36 @@
+# --- secrets / credentials ---
+.env
+*.pem
+*.key
+*.p12
+*.pfx
+
+# --- local databases ---
+*.db
+*.sqlite
+*.sqlite3
+
+# --- backend runtime / build ---
+backend/storage/
+backend/venv/
+backend/.venv/
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# --- frontend build / deps ---
+node_modules/
+frontend/dist/
+dist/
+
+# --- local dev tooling / editor / OS ---
+.claude/
+HANDOFF.md
+.DS_Store
+.idea/
+.vscode/
+
+# --- stray local artifacts ---
+samples/untitled - signed.pdf

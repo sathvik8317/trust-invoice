@@ -1,0 +1,13 @@
+# Store text with LF in the repository; check out with the platform's EOL.
+* text=auto
+
+# Binary assets -- never apply EOL or other filters (would corrupt them).
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.db binary
+*.woff binary
+*.woff2 binary
