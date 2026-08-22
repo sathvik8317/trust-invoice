@@ -1,0 +1,559 @@
+{
+  "configuration": {
+    "apiVersion": "2026-05-25",
+    "engine": {
+      "requestedEngineVersion": "stable"
+    },
+    "language": "auto",
+    "maxLanguages": 2,
+    "maxScripts": 2,
+    "mode": "agentic"
+  },
+  "metrics": {
+    "pagesProcessed": 1,
+    "processingTimeMs": 3597
+  },
+  "output": {
+    "data": {
+      "invoice_number": "INV-2026-0803",
+      "invoice_date": "2026-08-01",
+      "due_date": "2026-08-31",
+      "seller": "Chantry Print & Design",
+      "buyer": "Oakfield Realty Group",
+      "seller_tax_id": "FR1234567",
+      "buyer_tax_id": "FR99988877766",
+      "line_items": [
+        {
+          "description": "Brochure design & print (500 units)",
+          "quantity": 500,
+          "unit_price": 2.4,
+          "line_total": 1200
+        }
+      ],
+      "subtotal": 1200,
+      "tax_rate": 20,
+      "tax_amount": 240,
+      "total": 1440,
+      "currency": "EUR"
+    },
+    "metadata": {
+      "invoice_number": {
+        "bbox": {
+          "height": 24,
+          "width": 188,
+          "x": 366,
+          "y": 308
+        },
+        "confidence": 0.95,
+        "confidenceComponents": {
+          "groundingScore": 0.95,
+          "source": "no-logprobs"
+        },
+        "match": "id_match",
+        "pageIndex": 0,
+        "pageNumber": 1,
+        "source_bboxes": [
+          {
+            "bbox": {
+              "height": 124.6007080078125,
+              "width": 398.4508056640625,
+              "x": 155.8721923828125,
+              "y": 301.3992919921875
+            },
+            "block_id": "b1",
+            "pageIndex": 0,
+            "pageNumber": 1
+          }
+        ]
+      },
+      "invoice_date": {
+        "bbox": {
+          "height": 24,
+          "width": 135,
+          "x": 327,
+          "y": 355
+        },
+        "confidence": 0.9696927825876808,
+        "confidenceComponents": {
+          "formatScore": 1,
+          "groundingScore": 0.95,
+          "source": "no-logprobs"
+        },
+        "match": "id_match",
+        "pageIndex": 0,
+        "pageNumber": 1,
+        "source_bboxes": [
+          {
+            "bbox": {
+              "height": 124.6007080078125,
+              "width": 398.4508056640625,
+              "x": 155.8721923828125,
+              "y": 301.3992919921875
+            },
+            "block_id": "b1",
+            "pageIndex": 0,
+            "pageNumber": 1
+          }
+        ]
+      },
+      "due_date": {
+        "bbox": {
+          "height": 24,
+          "width": 138,
+          "x": 288,
+          "y": 402
+        },
+        "confidence": 0.9696927825876808,
+        "confidenceComponents": {
+          "formatScore": 1,
+          "groundingScore": 0.95,
+          "source": "no-logprobs"
+        },
+        "match": "id_match",
+        "pageIndex": 0,
+        "pageNumber": 1,
+        "source_bboxes": [
+          {
+            "bbox": {
+              "height": 124.6007080078125,
+              "width": 398.4508056640625,
+              "x": 155.8721923828125,
+              "y": 301.3992919921875
+            },
+            "block_id": "b1",
+            "pageIndex": 0,
+            "pageNumber": 1
+          }
+        ]
+      },
+      "seller": {
+        "bbox": {
+          "height": 30,
+          "width": 280,
+          "x": 158,
+          "y": 527
+        },
+        "confidence": 0.95,
+        "confidenceComponents": {
+          "groundingScore": 0.95,
+          "source": "no-logprobs"
+        },
+        "match": "id_match",
+        "pageIndex": 0,
+        "pageNumber": 1,
+        "source_bboxes": [
+          {
+            "bbox": {
+              "height": 126.35556030273438,
+              "width": 1016.779052734375,
+              "x": 155,
+              "y": 472.6444396972656
+            },
+            "block_id": "b2",
+            "pageIndex": 0,
+            "pageNumber": 1
+          }
+        ]
+      },
+      "buyer": {
+        "bbox": {
+          "height": 30,
+          "width": 271,
+          "x": 865,
+          "y": 527
+        },
+        "confidence": 0.95,
+        "confidenceComponents": {
+          "groundingScore": 0.95,
+          "source": "no-logprobs"
+        },
+        "match": "id_match",
+        "pageIndex": 0,
+        "pageNumber": 1,
+        "source_bboxes": [
+          {
+            "bbox": {
+              "height": 126.35556030273438,
+              "width": 1016.779052734375,
+              "x": 155,
+              "y": 472.6444396972656
+            },
+            "block_id": "b2",
+            "pageIndex": 0,
+            "pageNumber": 1
+          }
+        ]
+      },
+      "seller_tax_id": {
+        "bbox": {
+          "height": 22,
+          "width": 144,
+          "x": 255,
+          "y": 577
+        },
+        "confidence": 0.95,
+        "confidenceComponents": {
+          "groundingScore": 0.95,
+          "source": "no-logprobs"
+        },
+        "match": "id_match",
+        "pageIndex": 0,
+        "pageNumber": 1,
+        "source_bboxes": [
+          {
+            "bbox": {
+              "height": 126.35556030273438,
+              "width": 1016.779052734375,
+              "x": 155,
+              "y": 472.6444396972656
+            },
+            "block_id": "b2",
+            "pageIndex": 0,
+            "pageNumber": 1
+          }
+        ]
+      },
+      "buyer_tax_id": {
+        "bbox": {
+          "height": 22,
+          "width": 205,
+          "x": 962,
+          "y": 577
+        },
+        "confidence": 0.95,
+        "confidenceComponents": {
+          "groundingScore": 0.95,
+          "source": "no-logprobs"
+        },
+        "match": "id_match",
+        "pageIndex": 0,
+        "pageNumber": 1,
+        "source_bboxes": [
+          {
+            "bbox": {
+              "height": 126.35556030273438,
+              "width": 1016.779052734375,
+              "x": 155,
+              "y": 472.6444396972656
+            },
+            "block_id": "b2",
+            "pageIndex": 0,
+            "pageNumber": 1
+          }
+        ]
+      },
+      "line_items": [
+        {
+          "description": {
+            "bbox": {
+              "height": 30,
+              "width": 426,
+              "x": 158,
+              "y": 771
+            },
+            "confidence": 0.95,
+            "confidenceComponents": {
+              "groundingScore": 0.95,
+              "source": "no-logprobs"
+            },
+            "match": "id_match",
+            "pageIndex": 0,
+            "pageNumber": 1,
+            "source_bboxes": [
+              {
+                "bbox": {
+                  "height": 121.32708740234375,
+                  "width": 1339.395263671875,
+                  "x": 156.76065063476562,
+                  "y": 679.6729125976562
+                },
+                "block_id": "b3",
+                "pageIndex": 0,
+                "pageNumber": 1
+              }
+            ]
+          },
+          "quantity": {
+            "bbox": {
+              "height": 24,
+              "width": 55,
+              "x": 455,
+              "y": 774
+            },
+            "confidence": 0.9696927825876808,
+            "confidenceComponents": {
+              "formatScore": 1,
+              "groundingScore": 0.95,
+              "source": "no-logprobs"
+            },
+            "match": "id_match",
+            "pageIndex": 0,
+            "pageNumber": 1,
+            "source_bboxes": [
+              {
+                "bbox": {
+                  "height": 121.32708740234375,
+                  "width": 1339.395263671875,
+                  "x": 156.76065063476562,
+                  "y": 679.6729125976562
+                },
+                "block_id": "b3",
+                "pageIndex": 0,
+                "pageNumber": 1
+              }
+            ]
+          },
+          "unit_price": {
+            "bbox": {
+              "height": 121.32708740234375,
+              "width": 1339.395263671875,
+              "x": 156.76065063476562,
+              "y": 679.6729125976562
+            },
+            "confidence": 0.9696927825876808,
+            "confidenceComponents": {
+              "formatScore": 1,
+              "groundingScore": 0.95,
+              "source": "no-logprobs"
+            },
+            "match": "id_match",
+            "pageIndex": 0,
+            "pageNumber": 1,
+            "source_bboxes": [
+              {
+                "bbox": {
+                  "height": 121.32708740234375,
+                  "width": 1339.395263671875,
+                  "x": 156.76065063476562,
+                  "y": 679.6729125976562
+                },
+                "block_id": "b3",
+                "pageIndex": 0,
+                "pageNumber": 1
+              }
+            ]
+          },
+          "line_total": {
+            "bbox": {
+              "height": 24,
+              "width": 105,
+              "x": 1259,
+              "y": 774
+            },
+            "confidence": 0.9696927825876808,
+            "confidenceComponents": {
+              "formatScore": 1,
+              "groundingScore": 0.95,
+              "source": "no-logprobs"
+            },
+            "match": "id_match",
+            "pageIndex": 0,
+            "pageNumber": 1,
+            "source_bboxes": [
+              {
+                "bbox": {
+                  "height": 121.32708740234375,
+                  "width": 1339.395263671875,
+                  "x": 156.76065063476562,
+                  "y": 679.6729125976562
+                },
+                "block_id": "b3",
+                "pageIndex": 0,
+                "pageNumber": 1
+              }
+            ]
+          }
+        }
+      ],
+      "subtotal": {
+        "bbox": {
+          "height": 24,
+          "width": 105,
+          "x": 1259,
+          "y": 915
+        },
+        "confidence": 0.9696927825876808,
+        "confidenceComponents": {
+          "formatScore": 1,
+          "groundingScore": 0.95,
+          "source": "no-logprobs"
+        },
+        "match": "id_match",
+        "pageIndex": 0,
+        "pageNumber": 1,
+        "source_bboxes": [
+          {
+            "bbox": {
+              "height": 144.44036865234375,
+              "width": 413.2857666015625,
+              "x": 1021,
+              "y": 906.5596313476562
+            },
+            "block_id": "b4",
+            "pageIndex": 0,
+            "pageNumber": 1
+          }
+        ]
+      },
+      "tax_rate": {
+        "bbox": {
+          "height": 27,
+          "width": 80,
+          "x": 1076,
+          "y": 968
+        },
+        "confidence": 0.9696927825876808,
+        "confidenceComponents": {
+          "formatScore": 1,
+          "groundingScore": 0.95,
+          "source": "no-logprobs"
+        },
+        "match": "id_match",
+        "pageIndex": 0,
+        "pageNumber": 1,
+        "source_bboxes": [
+          {
+            "bbox": {
+              "height": 144.44036865234375,
+              "width": 413.2857666015625,
+              "x": 1021,
+              "y": 906.5596313476562
+            },
+            "block_id": "b4",
+            "pageIndex": 0,
+            "pageNumber": 1
+          }
+        ]
+      },
+      "tax_amount": {
+        "bbox": {
+          "height": 144.44036865234375,
+          "width": 413.2857666015625,
+          "x": 1021,
+          "y": 906.5596313476562
+        },
+        "confidence": 0.9696927825876808,
+        "confidenceComponents": {
+          "formatScore": 1,
+          "groundingScore": 0.95,
+          "source": "no-logprobs"
+        },
+        "match": "id_match",
+        "pageIndex": 0,
+        "pageNumber": 1,
+        "source_bboxes": [
+          {
+            "bbox": {
+              "height": 144.44036865234375,
+              "width": 413.2857666015625,
+              "x": 1021,
+              "y": 906.5596313476562
+            },
+            "block_id": "b4",
+            "pageIndex": 0,
+            "pageNumber": 1
+          }
+        ]
+      },
+      "total": {
+        "bbox": {
+          "height": 27,
+          "width": 105,
+          "x": 1259,
+          "y": 1024
+        },
+        "confidence": 0.9696927825876808,
+        "confidenceComponents": {
+          "formatScore": 1,
+          "groundingScore": 0.95,
+          "source": "no-logprobs"
+        },
+        "match": "id_match",
+        "pageIndex": 0,
+        "pageNumber": 1,
+        "source_bboxes": [
+          {
+            "bbox": {
+              "height": 144.44036865234375,
+              "width": 413.2857666015625,
+              "x": 1021,
+              "y": 906.5596313476562
+            },
+            "block_id": "b4",
+            "pageIndex": 0,
+            "pageNumber": 1
+          }
+        ]
+      },
+      "currency": {
+        "bbox": {
+          "height": 22,
+          "width": 55,
+          "x": 1085,
+          "y": 774
+        },
+        "confidence": 0.95,
+        "confidenceComponents": {
+          "groundingScore": 0.95,
+          "source": "no-logprobs"
+        },
+        "match": "id_match_multiblock",
+        "pageIndex": 0,
+        "pageNumber": 1,
+        "source_bboxes": [
+          {
+            "bbox": {
+              "height": 121.32708740234375,
+              "width": 1339.395263671875,
+              "x": 156.76065063476562,
+              "y": 679.6729125976562
+            },
+            "block_id": "b3",
+            "pageIndex": 0,
+            "pageNumber": 1
+          },
+          {
+            "bbox": {
+              "height": 144.44036865234375,
+              "width": 413.2857666015625,
+              "x": 1021,
+              "y": 906.5596313476562
+            },
+            "block_id": "b4",
+            "pageIndex": 0,
+            "pageNumber": 1
+          }
+        ]
+      }
+    },
+    "pages": [
+      {
+        "height": 2339,
+        "page": 1,
+        "width": 1654
+      }
+    ]
+  },
+  "requestId": "GM4ZchYIyDhF9-4ACOAx",
+  "status": 200,
+  "usage": {
+    "data_extraction_credits": {
+      "cost": 24.0,
+      "remainingCredits": 504784.0
+    },
+    "price_composition": {
+      "extract": {
+        "cost": 6.0,
+        "currency": "data_extraction_credits",
+        "unit_cost": 6.0,
+        "units": 1
+      },
+      "parse": {
+        "cost": 18.0,
+        "currency": "data_extraction_credits",
+        "unit_cost": 18.0,
+        "units": 1
+      }
+    }
+  }
+}

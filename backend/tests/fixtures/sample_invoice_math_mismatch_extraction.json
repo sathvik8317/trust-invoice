@@ -1,0 +1,802 @@
+{
+  "configuration": {
+    "apiVersion": "2026-05-25",
+    "engine": {
+      "requestedEngineVersion": "stable"
+    },
+    "language": "auto",
+    "maxLanguages": 2,
+    "maxScripts": 2,
+    "mode": "agentic"
+  },
+  "metrics": {
+    "pagesProcessed": 1,
+    "processingTimeMs": 4052
+  },
+  "output": {
+    "data": {
+      "invoice_number": "INV-2026-0815",
+      "invoice_date": "2026-08-10",
+      "due_date": "2026-09-10",
+      "seller": "Bramwell Office Supplies Ltd",
+      "buyer": "Fenwick & Associates",
+      "seller_tax_id": "FR22233344455",
+      "buyer_tax_id": "FR66677788899",
+      "line_items": [
+        {
+          "description": "Ergonomic office chairs (x5)",
+          "quantity": 5,
+          "unit_price": 150,
+          "line_total": 750
+        },
+        {
+          "description": "Standing desks (x2)",
+          "quantity": 2,
+          "unit_price": 600,
+          "line_total": 1200
+        },
+        {
+          "description": "Monitor arms (x10)",
+          "quantity": 10,
+          "unit_price": 50,
+          "line_total": 500
+        }
+      ],
+      "subtotal": 2400,
+      "tax_rate": 20,
+      "tax_amount": 480,
+      "total": 2880,
+      "currency": "USD"
+    },
+    "metadata": {
+      "invoice_number": {
+        "bbox": {
+          "height": 24,
+          "width": 188,
+          "x": 366,
+          "y": 308
+        },
+        "confidence": 0.95,
+        "confidenceComponents": {
+          "groundingScore": 0.95,
+          "source": "no-logprobs"
+        },
+        "match": "id_match",
+        "pageIndex": 0,
+        "pageNumber": 1,
+        "source_bboxes": [
+          {
+            "bbox": {
+              "height": 124.15829467773438,
+              "width": 399.1180419921875,
+              "x": 155.9611053466797,
+              "y": 301.8417053222656
+            },
+            "block_id": "b1",
+            "pageIndex": 0,
+            "pageNumber": 1
+          }
+        ]
+      },
+      "invoice_date": {
+        "bbox": {
+          "height": 24,
+          "width": 141,
+          "x": 327,
+          "y": 355
+        },
+        "confidence": 0.9696927825876808,
+        "confidenceComponents": {
+          "formatScore": 1,
+          "groundingScore": 0.95,
+          "source": "no-logprobs"
+        },
+        "match": "id_match",
+        "pageIndex": 0,
+        "pageNumber": 1,
+        "source_bboxes": [
+          {
+            "bbox": {
+              "height": 124.15829467773438,
+              "width": 399.1180419921875,
+              "x": 155.9611053466797,
+              "y": 301.8417053222656
+            },
+            "block_id": "b1",
+            "pageIndex": 0,
+            "pageNumber": 1
+          }
+        ]
+      },
+      "due_date": {
+        "bbox": {
+          "height": 24,
+          "width": 144,
+          "x": 288,
+          "y": 402
+        },
+        "confidence": 0.9696927825876808,
+        "confidenceComponents": {
+          "formatScore": 1,
+          "groundingScore": 0.95,
+          "source": "no-logprobs"
+        },
+        "match": "id_match",
+        "pageIndex": 0,
+        "pageNumber": 1,
+        "source_bboxes": [
+          {
+            "bbox": {
+              "height": 124.15829467773438,
+              "width": 399.1180419921875,
+              "x": 155.9611053466797,
+              "y": 301.8417053222656
+            },
+            "block_id": "b1",
+            "pageIndex": 0,
+            "pageNumber": 1
+          }
+        ]
+      },
+      "seller": {
+        "bbox": {
+          "height": 30,
+          "width": 352,
+          "x": 158,
+          "y": 527
+        },
+        "confidence": 0.95,
+        "confidenceComponents": {
+          "groundingScore": 0.95,
+          "source": "no-logprobs"
+        },
+        "match": "id_match",
+        "pageIndex": 0,
+        "pageNumber": 1,
+        "source_bboxes": [
+          {
+            "bbox": {
+              "height": 124.04901123046875,
+              "width": 1016.717041015625,
+              "x": 155,
+              "y": 474.95098876953125
+            },
+            "block_id": "b2",
+            "pageIndex": 0,
+            "pageNumber": 1
+          }
+        ]
+      },
+      "buyer": {
+        "bbox": {
+          "height": 25,
+          "width": 269,
+          "x": 865,
+          "y": 527
+        },
+        "confidence": 0.95,
+        "confidenceComponents": {
+          "groundingScore": 0.95,
+          "source": "no-logprobs"
+        },
+        "match": "id_match",
+        "pageIndex": 0,
+        "pageNumber": 1,
+        "source_bboxes": [
+          {
+            "bbox": {
+              "height": 124.04901123046875,
+              "width": 1016.717041015625,
+              "x": 155,
+              "y": 474.95098876953125
+            },
+            "block_id": "b2",
+            "pageIndex": 0,
+            "pageNumber": 1
+          }
+        ]
+      },
+      "seller_tax_id": {
+        "bbox": {
+          "height": 22,
+          "width": 205,
+          "x": 255,
+          "y": 577
+        },
+        "confidence": 0.95,
+        "confidenceComponents": {
+          "groundingScore": 0.95,
+          "source": "no-logprobs"
+        },
+        "match": "id_match",
+        "pageIndex": 0,
+        "pageNumber": 1,
+        "source_bboxes": [
+          {
+            "bbox": {
+              "height": 124.04901123046875,
+              "width": 1016.717041015625,
+              "x": 155,
+              "y": 474.95098876953125
+            },
+            "block_id": "b2",
+            "pageIndex": 0,
+            "pageNumber": 1
+          }
+        ]
+      },
+      "buyer_tax_id": {
+        "bbox": {
+          "height": 22,
+          "width": 205,
+          "x": 962,
+          "y": 577
+        },
+        "confidence": 0.95,
+        "confidenceComponents": {
+          "groundingScore": 0.95,
+          "source": "no-logprobs"
+        },
+        "match": "id_match",
+        "pageIndex": 0,
+        "pageNumber": 1,
+        "source_bboxes": [
+          {
+            "bbox": {
+              "height": 124.04901123046875,
+              "width": 1016.717041015625,
+              "x": 155,
+              "y": 474.95098876953125
+            },
+            "block_id": "b2",
+            "pageIndex": 0,
+            "pageNumber": 1
+          }
+        ]
+      },
+      "line_items": [
+        {
+          "description": {
+            "bbox": {
+              "height": 30,
+              "width": 341,
+              "x": 158,
+              "y": 771
+            },
+            "confidence": 0.95,
+            "confidenceComponents": {
+              "groundingScore": 0.95,
+              "source": "no-logprobs"
+            },
+            "match": "id_match",
+            "pageIndex": 0,
+            "pageNumber": 1,
+            "source_bboxes": [
+              {
+                "bbox": {
+                  "height": 36.374755859375,
+                  "width": 346.29705810546875,
+                  "x": 155.0646209716797,
+                  "y": 769.3291015625
+                },
+                "block_id": "c4",
+                "pageIndex": 0,
+                "pageNumber": 1
+              }
+            ]
+          },
+          "quantity": {
+            "bbox": {
+              "height": 35.01318359375,
+              "width": 23.9461669921875,
+              "x": 858.7840576171875,
+              "y": 768.6174926757812
+            },
+            "confidence": 0.9696927825876808,
+            "confidenceComponents": {
+              "formatScore": 1,
+              "groundingScore": 0.95,
+              "source": "no-logprobs"
+            },
+            "match": "id_match",
+            "pageIndex": 0,
+            "pageNumber": 1,
+            "source_bboxes": [
+              {
+                "bbox": {
+                  "height": 35.01318359375,
+                  "width": 23.9461669921875,
+                  "x": 858.7840576171875,
+                  "y": 768.6174926757812
+                },
+                "block_id": "c5",
+                "pageIndex": 0,
+                "pageNumber": 1
+              }
+            ]
+          },
+          "unit_price": {
+            "bbox": {
+              "height": 35.12261962890625,
+              "width": 166.06964111328125,
+              "x": 1012.0231323242188,
+              "y": 768.6871948242188
+            },
+            "confidence": 0.9696927825876808,
+            "confidenceComponents": {
+              "formatScore": 1,
+              "groundingScore": 0.95,
+              "source": "no-logprobs"
+            },
+            "match": "id_match",
+            "pageIndex": 0,
+            "pageNumber": 1,
+            "source_bboxes": [
+              {
+                "bbox": {
+                  "height": 35.12261962890625,
+                  "width": 166.06964111328125,
+                  "x": 1012.0231323242188,
+                  "y": 768.6871948242188
+                },
+                "block_id": "c6",
+                "pageIndex": 0,
+                "pageNumber": 1
+              }
+            ]
+          },
+          "line_total": {
+            "bbox": {
+              "height": 35.56829833984375,
+              "width": 166.1171875,
+              "x": 1252.6888427734375,
+              "y": 768.7696533203125
+            },
+            "confidence": 0.9696927825876808,
+            "confidenceComponents": {
+              "formatScore": 1,
+              "groundingScore": 0.95,
+              "source": "no-logprobs"
+            },
+            "match": "id_match",
+            "pageIndex": 0,
+            "pageNumber": 1,
+            "source_bboxes": [
+              {
+                "bbox": {
+                  "height": 35.56829833984375,
+                  "width": 166.1171875,
+                  "x": 1252.6888427734375,
+                  "y": 768.7696533203125
+                },
+                "block_id": "c7",
+                "pageIndex": 0,
+                "pageNumber": 1
+              }
+            ]
+          }
+        },
+        {
+          "description": {
+            "bbox": {
+              "height": 30,
+              "width": 244,
+              "x": 158,
+              "y": 827
+            },
+            "confidence": 0.95,
+            "confidenceComponents": {
+              "groundingScore": 0.95,
+              "source": "no-logprobs"
+            },
+            "match": "id_match",
+            "pageIndex": 0,
+            "pageNumber": 1,
+            "source_bboxes": [
+              {
+                "bbox": {
+                  "height": 36.0654296875,
+                  "width": 251.65280151367188,
+                  "x": 154.10031127929688,
+                  "y": 822.8771362304688
+                },
+                "block_id": "c8",
+                "pageIndex": 0,
+                "pageNumber": 1
+              }
+            ]
+          },
+          "quantity": {
+            "bbox": {
+              "height": 34.005859375,
+              "width": 24.94024658203125,
+              "x": 860.2562866210938,
+              "y": 824.11669921875
+            },
+            "confidence": 0.9696927825876808,
+            "confidenceComponents": {
+              "formatScore": 1,
+              "groundingScore": 0.95,
+              "source": "no-logprobs"
+            },
+            "match": "id_match",
+            "pageIndex": 0,
+            "pageNumber": 1,
+            "source_bboxes": [
+              {
+                "bbox": {
+                  "height": 34.005859375,
+                  "width": 24.94024658203125,
+                  "x": 860.2562866210938,
+                  "y": 824.11669921875
+                },
+                "block_id": "c9",
+                "pageIndex": 0,
+                "pageNumber": 1
+              }
+            ]
+          },
+          "unit_price": {
+            "bbox": {
+              "height": 34.5821533203125,
+              "width": 161.6849365234375,
+              "x": 1014.9705810546875,
+              "y": 823.8046264648438
+            },
+            "confidence": 0.9696927825876808,
+            "confidenceComponents": {
+              "formatScore": 1,
+              "groundingScore": 0.95,
+              "source": "no-logprobs"
+            },
+            "match": "id_match",
+            "pageIndex": 0,
+            "pageNumber": 1,
+            "source_bboxes": [
+              {
+                "bbox": {
+                  "height": 34.5821533203125,
+                  "width": 161.6849365234375,
+                  "x": 1014.9705810546875,
+                  "y": 823.8046264648438
+                },
+                "block_id": "c10",
+                "pageIndex": 0,
+                "pageNumber": 1
+              }
+            ]
+          },
+          "line_total": {
+            "bbox": {
+              "height": 27,
+              "width": 105,
+              "x": 1259,
+              "y": 827
+            },
+            "confidence": 0.9696927825876808,
+            "confidenceComponents": {
+              "formatScore": 1,
+              "groundingScore": 0.95,
+              "source": "no-logprobs"
+            },
+            "match": "id_match",
+            "pageIndex": 0,
+            "pageNumber": 1,
+            "source_bboxes": [
+              {
+                "bbox": {
+                  "height": 34.9208984375,
+                  "width": 187.35888671875,
+                  "x": 1251.39794921875,
+                  "y": 823.578369140625
+                },
+                "block_id": "c11",
+                "pageIndex": 0,
+                "pageNumber": 1
+              }
+            ]
+          }
+        },
+        {
+          "description": {
+            "bbox": {
+              "height": 27,
+              "width": 230,
+              "x": 158,
+              "y": 882
+            },
+            "confidence": 0.95,
+            "confidenceComponents": {
+              "groundingScore": 0.95,
+              "source": "no-logprobs"
+            },
+            "match": "id_match",
+            "pageIndex": 0,
+            "pageNumber": 1,
+            "source_bboxes": [
+              {
+                "bbox": {
+                  "height": 34.212890625,
+                  "width": 245.512939453125,
+                  "x": 152.9136962890625,
+                  "y": 878.8421630859375
+                },
+                "block_id": "c12",
+                "pageIndex": 0,
+                "pageNumber": 1
+              }
+            ]
+          },
+          "quantity": {
+            "bbox": {
+              "height": 24,
+              "width": 30,
+              "x": 865,
+              "y": 882
+            },
+            "confidence": 0.9696927825876808,
+            "confidenceComponents": {
+              "formatScore": 1,
+              "groundingScore": 0.95,
+              "source": "no-logprobs"
+            },
+            "match": "id_match",
+            "pageIndex": 0,
+            "pageNumber": 1,
+            "source_bboxes": [
+              {
+                "bbox": {
+                  "height": 33.50164794921875,
+                  "width": 44.948486328125,
+                  "x": 857.9539184570312,
+                  "y": 879.4406127929688
+                },
+                "block_id": "c13",
+                "pageIndex": 0,
+                "pageNumber": 1
+              }
+            ]
+          },
+          "unit_price": {
+            "bbox": {
+              "height": 34.26043701171875,
+              "width": 148.4033203125,
+              "x": 1014.2001953125,
+              "y": 879.0935668945312
+            },
+            "confidence": 0.9696927825876808,
+            "confidenceComponents": {
+              "formatScore": 1,
+              "groundingScore": 0.95,
+              "source": "no-logprobs"
+            },
+            "match": "id_match",
+            "pageIndex": 0,
+            "pageNumber": 1,
+            "source_bboxes": [
+              {
+                "bbox": {
+                  "height": 34.26043701171875,
+                  "width": 148.4033203125,
+                  "x": 1014.2001953125,
+                  "y": 879.0935668945312
+                },
+                "block_id": "c14",
+                "pageIndex": 0,
+                "pageNumber": 1
+              }
+            ]
+          },
+          "line_total": {
+            "bbox": {
+              "height": 33.3621826171875,
+              "width": 166.3306884765625,
+              "x": 1251.1790771484375,
+              "y": 879.9786987304688
+            },
+            "confidence": 0.9696927825876808,
+            "confidenceComponents": {
+              "formatScore": 1,
+              "groundingScore": 0.95,
+              "source": "no-logprobs"
+            },
+            "match": "id_match",
+            "pageIndex": 0,
+            "pageNumber": 1,
+            "source_bboxes": [
+              {
+                "bbox": {
+                  "height": 33.3621826171875,
+                  "width": 166.3306884765625,
+                  "x": 1251.1790771484375,
+                  "y": 879.9786987304688
+                },
+                "block_id": "c15",
+                "pageIndex": 0,
+                "pageNumber": 1
+              }
+            ]
+          }
+        }
+      ],
+      "subtotal": {
+        "bbox": {
+          "height": 27,
+          "width": 105,
+          "x": 1259,
+          "y": 1024
+        },
+        "confidence": 0.9696927825876808,
+        "confidenceComponents": {
+          "formatScore": 1,
+          "groundingScore": 0.95,
+          "source": "no-logprobs"
+        },
+        "match": "id_match",
+        "pageIndex": 0,
+        "pageNumber": 1,
+        "source_bboxes": [
+          {
+            "bbox": {
+              "height": 142.1678466796875,
+              "width": 414.2796630859375,
+              "x": 1021,
+              "y": 1016.8321533203125
+            },
+            "block_id": "b4",
+            "pageIndex": 0,
+            "pageNumber": 1
+          }
+        ]
+      },
+      "tax_rate": {
+        "bbox": {
+          "height": 27,
+          "width": 80,
+          "x": 1076,
+          "y": 1079
+        },
+        "confidence": 0.9696927825876808,
+        "confidenceComponents": {
+          "formatScore": 1,
+          "groundingScore": 0.95,
+          "source": "no-logprobs"
+        },
+        "match": "id_match",
+        "pageIndex": 0,
+        "pageNumber": 1,
+        "source_bboxes": [
+          {
+            "bbox": {
+              "height": 142.1678466796875,
+              "width": 414.2796630859375,
+              "x": 1021,
+              "y": 1016.8321533203125
+            },
+            "block_id": "b4",
+            "pageIndex": 0,
+            "pageNumber": 1
+          }
+        ]
+      },
+      "tax_amount": {
+        "bbox": {
+          "height": 142.1678466796875,
+          "width": 414.2796630859375,
+          "x": 1021,
+          "y": 1016.8321533203125
+        },
+        "confidence": 0.9696927825876808,
+        "confidenceComponents": {
+          "formatScore": 1,
+          "groundingScore": 0.95,
+          "source": "no-logprobs"
+        },
+        "match": "id_match",
+        "pageIndex": 0,
+        "pageNumber": 1,
+        "source_bboxes": [
+          {
+            "bbox": {
+              "height": 142.1678466796875,
+              "width": 414.2796630859375,
+              "x": 1021,
+              "y": 1016.8321533203125
+            },
+            "block_id": "b4",
+            "pageIndex": 0,
+            "pageNumber": 1
+          }
+        ]
+      },
+      "total": {
+        "bbox": {
+          "height": 24,
+          "width": 105,
+          "x": 1259,
+          "y": 1135
+        },
+        "confidence": 0.9696927825876808,
+        "confidenceComponents": {
+          "formatScore": 1,
+          "groundingScore": 0.95,
+          "source": "no-logprobs"
+        },
+        "match": "id_match",
+        "pageIndex": 0,
+        "pageNumber": 1,
+        "source_bboxes": [
+          {
+            "bbox": {
+              "height": 142.1678466796875,
+              "width": 414.2796630859375,
+              "x": 1021,
+              "y": 1016.8321533203125
+            },
+            "block_id": "b4",
+            "pageIndex": 0,
+            "pageNumber": 1
+          }
+        ]
+      },
+      "currency": {
+        "bbox": {
+          "height": 22,
+          "width": 58,
+          "x": 1115,
+          "y": 774
+        },
+        "confidence": 0.95,
+        "confidenceComponents": {
+          "groundingScore": 0.95,
+          "source": "no-logprobs"
+        },
+        "match": "id_match",
+        "pageIndex": 0,
+        "pageNumber": 1,
+        "source_bboxes": [
+          {
+            "bbox": {
+              "height": 228.89862060546875,
+              "width": 1343.522216796875,
+              "x": 154.5234832763672,
+              "y": 682.0604858398438
+            },
+            "block_id": "b3",
+            "pageIndex": 0,
+            "pageNumber": 1
+          }
+        ]
+      }
+    },
+    "pages": [
+      {
+        "height": 2339,
+        "page": 1,
+        "width": 1654
+      }
+    ]
+  },
+  "requestId": "GM4ZblXm5Y8VdoQACX5x",
+  "status": 200,
+  "usage": {
+    "data_extraction_credits": {
+      "cost": 24.0,
+      "remainingCredits": 504784.0
+    },
+    "price_composition": {
+      "extract": {
+        "cost": 6.0,
+        "currency": "data_extraction_credits",
+        "unit_cost": 6.0,
+        "units": 1
+      },
+      "parse": {
+        "cost": 18.0,
+        "currency": "data_extraction_credits",
+        "unit_cost": 18.0,
+        "units": 1
+      }
+    }
+  }
+}
