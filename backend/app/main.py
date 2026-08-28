@@ -41,6 +41,14 @@ async def validation_exception_handler(request, exc: RequestValidationError):
     return JSONResponse(status_code=422, content={"detail": "The request was malformed or missing required fields."})
 
 
+@app.get("/")
+def root():
+    """Landing response so the deployed root URL isn't a bare 404. This
+    service is API-only; the reviewer UI is a separate frontend deployment
+    (see DEPLOYMENT.md)."""
+    return {"service": "TrustInvoice API", "status": "ok", "docs": "/docs", "health": "/health"}
+
+
 @app.get("/health", response_model=schemas.HealthResponse)
 def health():
     return {"status": "ok"}
