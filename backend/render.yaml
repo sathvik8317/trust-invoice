@@ -1,0 +1,44 @@
+# Render Blueprint for the TrustInvoice FastAPI backend.
+# https://render.com/docs/blueprint-spec
+#
+# In Render: New > Blueprint, point it at this repo. Render reads this file
+# and creates the service; you then fill in the three `sync: false` secrets
+# in the dashboard. The real DWS keys must NEVER be committed.
+#
+# Free tier note: the instance sleeps after ~15 min idle and cold-starts
+# (~50 s) on the next request. Disk is ephemeral -- the SQLite file and
+# storage/ (uploaded / resolved / signed PDFs) reset on every deploy, which
+# is fine for a single demo session (upload -> review -> sign) but not for
+# persistence across deploys. Add a paid disk + set DATABASE_URL/STORAGE
+# accordingly if that ever matters.
+
+services:
+  - type: web
+    name: trust-invoice-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+
+      # --- Secrets: set these in the Render dashboard, never in the repo ---
+      # DWS Processor API key -- used only for POST /sign (server-side only).
+      - key: DWS_PROCESSOR_API_KEY
+        sync: false
+      # DWS Data Extraction API key -- separate product/tenant, server-side only.
+      - key: DWS_EXTRACTION_API_KEY
+        sync: false
+      # Exact origin of the deployed frontend, e.g.
+      # https://trust-invoice.vercel.app -- CORS is locked to this value.
+      - key: FRONTEND_ORIGIN
+        sync: false
+
+      # --- Optional overrides (sensible defaults in app/config.py) ---
+      # DWS extraction can take a couple of minutes on a large invoice;
+      # raise this if uploads start timing out.
+      - key: EXTRACTION_TIMEOUT_SECONDS
+        value: "240"

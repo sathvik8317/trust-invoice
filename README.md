@@ -12,8 +12,14 @@ screens and journeys.
 
 ## Status
 
-Phase 1 (scaffolding) complete. The end-to-end trust pipeline (extraction, validation, decision, review,
-signing, audit) is not built yet — see `CLAUDE.md` Sec 12 for the build sequence.
+The end-to-end trust pipeline is complete: upload → extract (Nutrient DWS) → validate → decide → review
+(Confirm / Correct) → resolved PDF → sign → audit trail, with the Nutrient Viewer embedded in the review
+screen. Backend test suite: 221 passing.
+
+## Live demo
+
+See [`DEPLOYMENT.md`](DEPLOYMENT.md) for hosting the frontend on Vercel and the backend on Render. Local
+development is unchanged and needs no deployment config.
 
 ## Setup
 

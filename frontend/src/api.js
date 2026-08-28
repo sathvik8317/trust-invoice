@@ -1,7 +1,23 @@
 import axios from "axios";
 
+// Backend origin. Empty in local development -- Vite's dev server proxies
+// /api and /health to http://127.0.0.1:8000 (see vite.config.js), so
+// relative paths just work. For a hosted frontend, set VITE_API_BASE_URL
+// to the deployed backend origin (e.g. https://trust-invoice-api.onrender.com);
+// every request and every file/URL builder below is then absolute against it.
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/+$/, "");
+
+const http = axios.create({ baseURL: API_BASE });
+
+// Absolute URL for endpoints consumed as a bare URL string (PDF <a href>,
+// Nutrient Viewer `document:`), not via the axios client. Identical to the
+// old relative path when API_BASE is empty.
+function apiUrl(path) {
+  return `${API_BASE}${path}`;
+}
+
 export function getHealth() {
-  return axios.get("/health").then((res) => res.data);
+  return http.get("/health").then((res) => res.data);
 }
 
 export function uploadInvoice(file, onProgress) {
@@ -10,15 +26,15 @@ export function uploadInvoice(file, onProgress) {
   // No explicit Content-Type header here -- axios/XHR sets the multipart
   // boundary automatically for FormData bodies. Setting it manually breaks
   // the boundary and the backend can't parse the request.
-  return axios.post("/api/upload", formData, { onUploadProgress: onProgress }).then((res) => res.data);
+  return http.post("/api/upload", formData, { onUploadProgress: onProgress }).then((res) => res.data);
 }
 
 export function getJob(jobId) {
-  return axios.get(`/api/jobs/${jobId}`).then((res) => res.data);
+  return http.get(`/api/jobs/${jobId}`).then((res) => res.data);
 }
 
 export function getJobFileUrl(jobId) {
-  return `/api/jobs/${jobId}/file`;
+  return apiUrl(`/api/jobs/${jobId}/file`);
 }
 
 // The current review document: original + persisted human corrections,
@@ -28,26 +44,26 @@ export function getJobFileUrl(jobId) {
 // otherwise. Empty/falsy version -> no query string (identical to the
 // original, no corrections yet).
 export function getJobPreviewUrl(jobId, version) {
-  const base = `/api/jobs/${jobId}/preview.pdf`;
+  const base = apiUrl(`/api/jobs/${jobId}/preview.pdf`);
   return version ? `${base}?v=${encodeURIComponent(version)}` : base;
 }
 
 export function resolveField(jobId, body) {
-  return axios.post(`/api/jobs/${jobId}/resolve`, body).then((res) => res.data);
+  return http.post(`/api/jobs/${jobId}/resolve`, body).then((res) => res.data);
 }
 
 export function finalizeJob(jobId) {
-  return axios.post(`/api/jobs/${jobId}/finalize`).then((res) => res.data);
+  return http.post(`/api/jobs/${jobId}/finalize`).then((res) => res.data);
 }
 
 export function getSignedFileUrl(jobId) {
-  return `/api/jobs/${jobId}/signed`;
+  return apiUrl(`/api/jobs/${jobId}/signed`);
 }
 
 export function getInvoiceJsonUrl(jobId) {
-  return `/api/jobs/${jobId}/invoice.json`;
+  return apiUrl(`/api/jobs/${jobId}/invoice.json`);
 }
 
 export function getJobAudit(jobId) {
-  return axios.get(`/api/jobs/${jobId}/audit`).then((res) => res.data);
+  return http.get(`/api/jobs/${jobId}/audit`).then((res) => res.data);
 }
