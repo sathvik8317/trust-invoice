@@ -21,10 +21,19 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="TrustInvoice", lifespan=lifespan)
 
+# CORS: the browser origins allowed to call this API. config.FRONTEND_ORIGIN
+# is env-configurable (defaults to the local Vite dev server); the Vercel
+# production URL is pinned so the live demo works without a dashboard change.
+# Set FRONTEND_ORIGIN on the host to add/override a different frontend URL.
+ALLOWED_ORIGINS = list(
+    dict.fromkeys([config.FRONTEND_ORIGIN, "https://trust-invoice-six.vercel.app"])
+)
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[config.FRONTEND_ORIGIN],
-    allow_methods=["GET", "POST"],
+    allow_origins=ALLOWED_ORIGINS,
+    allow_credentials=True,
+    allow_methods=["*"],
     allow_headers=["*"],
 )
 

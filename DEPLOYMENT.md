@@ -47,7 +47,7 @@ frontend, then point the backend's CORS at the frontend.
    |---|---|---|
    | `DWS_PROCESSOR_API_KEY` | *(your DWS Processor key)* | `POST /sign` only. Server-side. |
    | `DWS_EXTRACTION_API_KEY` | *(your DWS Data Extraction key)* | Separate product/tenant. Server-side. |
-   | `FRONTEND_ORIGIN` | *(fill in after step 2 below)* | Exact Vercel origin. CORS is locked to it. |
+   | `FRONTEND_ORIGIN` | *(only if your frontend URL differs from the one below)* | Adds another allowed CORS origin. `https://trust-invoice-six.vercel.app` is already pinned in `main.py`. |
 
    Optional (defaults live in `backend/app/config.py`):
    `EXTRACTION_TIMEOUT_SECONDS` (blueprint sets `240`),
@@ -79,10 +79,10 @@ add a paid disk if you need persistence across deploys.
    | `VITE_NUTRIENT_PUBLISHABLE_KEY` | *(your Nutrient Viewer **publishable** key — client-safe by design)* |
    | `VITE_API_BASE_URL` | `https://<service>.onrender.com` (from step 1, no trailing slash) |
 
-3. Deploy. Note the Vercel URL (e.g. `https://trust-invoice.vercel.app`).
-
-4. Go back to Render → set `FRONTEND_ORIGIN` to that exact Vercel URL →
-   Render redeploys → CORS now allows the frontend.
+3. Deploy. The production URL `https://trust-invoice-six.vercel.app` is
+   already allowed by the backend's CORS config. If your project deploys
+   under a different URL, set `FRONTEND_ORIGIN` to it on Render (that adds
+   it to the allowed origins) and redeploy.
 
 ---
 
