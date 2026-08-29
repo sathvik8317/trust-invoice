@@ -12,9 +12,10 @@ screens and journeys.
 
 ## Status
 
-The end-to-end trust pipeline is complete: upload → extract (Nutrient DWS) → validate → decide → review
-(Confirm / Correct) → resolved PDF → sign → audit trail, with the Nutrient Viewer embedded in the review
-screen. Backend test suite: 221 passing.
+The end-to-end trust pipeline is complete and demoable: upload → extract (Nutrient DWS) → validate →
+Trust Decision Engine → human review (Confirm / Correct) → resolved PDF → digital signature → audit trail,
+with the Nutrient Viewer embedded in the review screen. Backend test suite: 224 passing (`cd backend &&
+pytest`).
 
 ## Live demo
 
