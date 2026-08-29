@@ -12,8 +12,10 @@ screens and journeys.
 
 ## Status
 
-Phase 1 (scaffolding) complete. The end-to-end trust pipeline (extraction, validation, decision, review,
-signing, audit) is not built yet — see `CLAUDE.md` Sec 12 for the build sequence.
+The end-to-end trust pipeline is complete and demoable: upload → extract (Nutrient DWS) → validate →
+Trust Decision Engine → human review (Confirm / Correct) → resolved PDF → digital signature → audit trail,
+with the Nutrient Viewer embedded in the review screen. Backend test suite: 221 passing (`cd backend &&
+pytest`).
 
 ## Setup
 
