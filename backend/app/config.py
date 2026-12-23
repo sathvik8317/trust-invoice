@@ -7,9 +7,9 @@ from dotenv import load_dotenv
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BACKEND_DIR / ".env")
 
-# Secrets. Never log these -- see CLAUDE.md Sec 7.
-DWS_PROCESSOR_API_KEY: str = os.environ.get("DWS_PROCESSOR_API_KEY", "")
-DWS_EXTRACTION_API_KEY: str = os.environ.get("DWS_EXTRACTION_API_KEY", "")
+# Local model server used for field extraction.
+OLLAMA_URL: str = os.environ.get("OLLAMA_URL", "http://localhost:11434")
+OLLAMA_MODEL: str = os.environ.get("OLLAMA_MODEL", "qwen2.5:3b")
 
 DATABASE_URL: str = os.environ.get("DATABASE_URL", "sqlite:///./trustinvoice.db")
 FRONTEND_ORIGIN: str = os.environ.get("FRONTEND_ORIGIN", "http://localhost:5173")
@@ -32,10 +32,5 @@ MAX_UPLOAD_SIZE_BYTES: int = int(os.environ.get("MAX_UPLOAD_SIZE_MB", "20")) * 1
 # ("Field-count denominator is 13"), TRD Sec 5.1.2.
 TOTAL_SCHEMA_FIELDS: int = 13
 
-# Not TRD-specified; a practical default for a single multimodal extraction
-# call (TRD Sec 5.1 notes ~24 credits/doc, no timing guarantee given).
-EXTRACTION_TIMEOUT_SECONDS: float = float(os.environ.get("EXTRACTION_TIMEOUT_SECONDS", "120"))
-
-# /sign is synchronous (CLAUDE.md Sec 5) -- a single request/response, no
-# job polling, so a shorter timeout than extraction is reasonable.
-SIGN_TIMEOUT_SECONDS: float = float(os.environ.get("SIGN_TIMEOUT_SECONDS", "60"))
+# A local model on a small GPU is slow to load the first time.
+EXTRACTION_TIMEOUT_SECONDS: float = float(os.environ.get("EXTRACTION_TIMEOUT_SECONDS", "300"))

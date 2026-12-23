@@ -1,52 +1,53 @@
 # TrustInvoice
 
-An AI trust pipeline for business documents. First workflow: messy invoice → verified invoice.
-Combines Nutrient DWS extraction confidence with an independent, deterministic validation rule engine
-to route each field to **Auto-approved**, **Human review required**, or **Blocked** — never silently
-discarded. Built for the DevNetwork [API + Cloud + AI] Hackathon 2026, Nutrient DWS Challenge.
+An AI trust pipeline for invoices. It reads a PDF invoice, checks it with a deterministic rule
+engine, and routes each field to **Auto-approved**, **Human review required**, or **Blocked**. Nothing is
+silently discarded. Everything runs on your own machine.
 
-See [`CLAUDE.md`](CLAUDE.md) for the full implementation guide, [`PRD_TrustInvoice.md`](PRD_TrustInvoice.md)
-for product scope, [`Technical_Requirements_TrustInvoice.md`](Technical_Requirements_TrustInvoice.md) for
-verified Nutrient DWS integration details, and [`App_Flow_TrustInvoice.md`](App_Flow_TrustInvoice.md) for
-screens and journeys.
+It started as an entry for the DevNetwork [API + Cloud + AI] Hackathon 2026 (Nutrient DWS Challenge);
+that version is on the `main` branch. This branch replaces the hosted APIs with local tools:
 
-## Status
+| Job | Now |
+|---|---|
+| Reading the invoice | PyMuPDF (words and positions) + a local Ollama model |
+| Confidence | Is the value printed word for word in the PDF? If not, a person checks it |
+| Showing the document | Page image rendered by the backend, with a box over the field |
+| Final document | The original PDF with your corrections applied, plus an audit trail (no digital signature) |
+| Duplicates | Same file, or same seller and invoice number, goes to human review |
 
-The end-to-end trust pipeline is complete and demoable: upload → extract (Nutrient DWS) → validate →
-Trust Decision Engine → human review (Confirm / Correct) → resolved PDF → digital signature → audit trail,
-with the Nutrient Viewer embedded in the review screen. Backend test suite: 221 passing (`cd backend &&
-pytest`).
+**Limits:** PDFs need a text layer (scanned invoices are not supported yet), and the amounts and dates are
+expected as printed on the sample invoices (ISO dates).
 
 ## Setup
 
-### Backend
+Install [Ollama](https://ollama.com), then:
 
 ```
+ollama pull qwen2.5:3b
+
 cd backend
 python -m venv venv
 venv\Scripts\python.exe -m pip install -r requirements.txt
-copy .env.example .env    # then fill in DWS_PROCESSOR_API_KEY and DWS_EXTRACTION_API_KEY
-```
 
-### Frontend
-
-```
-cd frontend
+cd ../frontend
 npm install
-copy .env.example .env    # then fill in VITE_NUTRIENT_PUBLISHABLE_KEY
 ```
+
+`backend/.env.example` lists the optional settings (`OLLAMA_URL`, `OLLAMA_MODEL`).
 
 ## Run
 
 ```
-# backend — http://localhost:8000
+# backend: http://localhost:8000
 cd backend
 venv\Scripts\python.exe -m uvicorn app.main:app --reload
 
-# frontend — http://localhost:5173, proxies /api and /health to the backend
+# frontend: http://localhost:5173, proxies /api and /health to the backend
 cd frontend
 npm run dev
 ```
+
+A database created by the `main` branch has a different schema: delete `backend/trustinvoice.db` first.
 
 ## Test
 
@@ -55,14 +56,4 @@ cd backend
 venv\Scripts\python.exe -m pytest
 ```
 
-## Credentials
-
-Three separate keys, three separate purposes — see `CLAUDE.md` Sec 5:
-
-| Key | Lives in | Used for |
-|---|---|---|
-| `DWS_PROCESSOR_API_KEY` | `backend/.env` | Signing |
-| `DWS_EXTRACTION_API_KEY` | `backend/.env` | Extraction |
-| `VITE_NUTRIENT_PUBLISHABLE_KEY` | `frontend/.env` | Viewer (client-safe by design) |
-
-Never commit `.env` files. Rotate any key that has appeared in chat, a screenshot, or a commit.
+The tests fake the model, so they run without Ollama. Sample invoices are in [`samples/`](samples/).

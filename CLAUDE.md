@@ -1,5 +1,9 @@
 # CLAUDE.md — TrustInvoice
 
+> **`no-nutrient` branch:** Nutrient DWS is gone (extraction, signing, Viewer). See `README.md` for the current
+> design. Anything below about DWS, API keys, signing or the Viewer describes `main` only. The validation
+> rules, decision engine, state names and coding conventions still apply.
+
 Implementation guide and persistent project memory. Read this before writing any code.
 
 **Source of truth, in priority order:**

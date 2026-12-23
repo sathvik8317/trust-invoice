@@ -1,26 +1,21 @@
-import { getInvoiceJsonUrl, getSignedFileUrl } from "../api.js";
+import { getInvoiceJsonUrl, getFinalFileUrl } from "../api.js";
 
-// Signed PDF link, structured invoice JSON link, "View Audit Trail" -- no
-// unrelated dashboard content (CLAUDE.md Sec 15 Decision 1/2, App Flow's
-// Success screen). Wording says only what's actually confirmed: the
-// cryptographic signature (CLAUDE.md Sec 5's Signing section) -- never
-// implies a visible signature mark/appearance on the page, which remains
-// unresolved.
-export default function SignedScreen({ job, onViewAudit }) {
+// Final PDF link, structured invoice JSON link, "View Audit Trail".
+export default function FinalizedScreen({ job, onViewAudit }) {
   return (
-    <div className="screen signed-screen">
-      <div className="signed-badge" aria-hidden="true">
+    <div className="screen finalized-screen">
+      <div className="finalized-badge" aria-hidden="true">
         ✓
       </div>
-      <h2>Digitally Signed Successfully</h2>
+      <h2>Invoice Finalized</h2>
       <p>
-        This document passed TrustInvoice's trust check and was cryptographically signed
-        {job.signed_at ? ` on ${new Date(job.signed_at).toLocaleString()}` : ""}.
+        This document passed TrustInvoice's trust check and was finalized
+        {job.finalized_at ? ` on ${new Date(job.finalized_at).toLocaleString()}` : ""}.
       </p>
 
       <ul className="artifact-list">
         <li>
-          <a className="artifact-card" href={getSignedFileUrl(job.id)} target="_blank" rel="noreferrer">
+          <a className="artifact-card" href={getFinalFileUrl(job.id)} target="_blank" rel="noreferrer">
             <span className="artifact-icon" aria-hidden="true">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
@@ -29,8 +24,8 @@ export default function SignedScreen({ job, onViewAudit }) {
               </svg>
             </span>
             <span>
-              <p className="artifact-title">Signed PDF</p>
-              <p className="artifact-subtitle">The original document, cryptographically signed</p>
+              <p className="artifact-title">Final PDF</p>
+              <p className="artifact-subtitle">The original document with your corrections applied</p>
             </span>
           </a>
         </li>

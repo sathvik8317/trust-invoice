@@ -58,7 +58,7 @@ class UTCDateTime(TypeDecorator):
         return value
 
 
-JOB_STATUSES = ("uploaded", "extracting", "validating", "decided", "signed", "error")
+JOB_STATUSES = ("uploaded", "extracting", "validating", "decided", "finalized", "error")
 FIELD_DECISIONS = ("auto_approved", "review", "blocked")
 RESOLUTION_ACTIONS = ("confirm", "correct")
 VALIDATION_SEVERITIES = ("hard", "soft")
@@ -77,17 +77,15 @@ class Job(Base):
     id = Column(String, primary_key=True)  # UUID string
     filename = Column(String, nullable=False)
     stored_path = Column(String, nullable=False)
+    file_hash = Column(String, nullable=True)  # SHA-256 of the upload, for duplicate detection
     status = Column(String, nullable=False, default="uploaded")
     error_message = Column(String, nullable=True)
     raw_extraction = Column(JSON, nullable=True)
-    # The original PDF (stored_path) with resolved human corrections
-    # redacted/replaced in place -- built fresh from stored_path on every
-    # finalize attempt, immediately before signing. stored_path itself is
-    # never modified. See CLAUDE.md Sec 5's Signing section.
+    # The final document: the original PDF with resolved human corrections
+    # redacted/replaced in place. stored_path itself is never modified.
     resolved_path = Column(String, nullable=True)
-    signed_path = Column(String, nullable=True)
     created_at = Column(UTCDateTime, nullable=False, default=_utcnow)
-    signed_at = Column(UTCDateTime, nullable=True)
+    finalized_at = Column(UTCDateTime, nullable=True)
 
     fields = relationship("Field", back_populates="job", cascade="all, delete-orphan")
     validations = relationship("Validation", back_populates="job", cascade="all, delete-orphan")

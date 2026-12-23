@@ -1,6 +1,5 @@
 """Builds the resolved PDF -- the original uploaded PDF with human-corrected
-field values redacted and replaced in place, immediately before signing. See
-CLAUDE.md Sec 5's Signing section for why /sign's input changed from the
+field values redacted and replaced in place, at finalize time.
 original PDF to this artifact.
 
 The only file that edits PDF content -- routes.py builds the Correction list
@@ -65,8 +64,8 @@ class Correction:
     page_index: int
     bbox: dict  # {"x", "y", "width", "height"} in DWS's own render resolution
     new_value: str
-    dws_page_width: float
-    dws_page_height: float
+    page_width: float
+    page_height: float
     original_value: str | None = None
 
 
@@ -116,7 +115,7 @@ def build_resolved_pdf(original_pdf_bytes: bytes, corrections: list[Correction])
             # actually removed the old glyphs.
             replacements: list[tuple[str, _TextStyle, float]] = []
             for correction in page_corrections:
-                rect = _dws_bbox_to_page_rect(page, correction)
+                rect = _bbox_to_page_rect(page, correction)
                 refined = _refine_rect_by_searching_original_value(page, rect, correction.original_value)
                 if refined is not None:
                     rect = refined
@@ -170,12 +169,12 @@ def build_resolved_pdf(original_pdf_bytes: bytes, corrections: list[Correction])
 
 
 def _bbox_implausibly_tall(correction: Correction) -> bool:
-    if not correction.dws_page_height:
+    if not correction.page_height:
         return False
-    return (correction.bbox["height"] / correction.dws_page_height) > MAX_BBOX_HEIGHT_FRACTION_OF_PAGE
+    return (correction.bbox["height"] / correction.page_height) > MAX_BBOX_HEIGHT_FRACTION_OF_PAGE
 
 
-def _dws_bbox_to_page_rect(page: "pymupdf.Page", correction: Correction) -> "pymupdf.Rect":
+def _bbox_to_page_rect(page: "pymupdf.Page", correction: Correction) -> "pymupdf.Rect":
     """Same ratio-scale technique already verified for the direct Nutrient
     Viewer highlight (frontend/src/components/PdfViewer.jsx): DWS's bbox and
     a PDF page's own coordinate space share the same top-left origin
@@ -183,8 +182,8 @@ def _dws_bbox_to_page_rect(page: "pymupdf.Page", correction: Correction) -> "pym
     real sample returns the topmost text at the smallest y), so converting
     between them is a plain ratio by each side's own page width/height. No
     axis flip, no invented transform."""
-    scale_x = page.rect.width / correction.dws_page_width
-    scale_y = page.rect.height / correction.dws_page_height
+    scale_x = page.rect.width / correction.page_width
+    scale_y = page.rect.height / correction.page_height
     bbox = correction.bbox
     return pymupdf.Rect(
         bbox["x"] * scale_x,

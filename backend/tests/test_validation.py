@@ -2,11 +2,11 @@
 Sec 9. Pure-function tests: no DB, no DWS, no AI calls.
 
 Field dicts here are already-flattened data (validation.py's actual input
-shape -- exactly nutrient.flatten()'s output shape), constructed directly
+shape -- exactly extraction.flatten()'s output shape), constructed directly
 for rule-logic coverage. This is not "faking a DWS response": by this point
 in the pipeline the data is no longer DWS's response envelope, it's already
 normalized. What IS a real DWS response is covered separately by
-test_nutrient.py's flatten() tests, and by test_run_against_real_clean_invoice
+test_extraction.py's flatten() tests, and by test_run_against_real_clean_invoice
 below, which drives this exact module against the real captured fixture.
 """
 from datetime import date, timedelta
@@ -434,7 +434,7 @@ def test_failed_rule_attributes_every_field_it_reads():
 
 
 def test_run_against_real_clean_invoice_all_applicable_rules_pass(real_payload):
-    from app.nutrient import flatten
+    from app.extraction import flatten
 
     fields = {r["name"]: r for r in flatten(real_payload)}
     results = validation.run(fields)

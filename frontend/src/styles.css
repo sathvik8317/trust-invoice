@@ -790,9 +790,25 @@ main {
 
 .pdf-viewer-container {
   width: 100%;
-  height: min(640px, 55vh);
+  max-height: min(640px, 55vh);
+  overflow: auto;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
+}
+
+.pdf-viewer-page {
+  position: relative;
+}
+
+.pdf-viewer-page img {
+  display: block;
+  width: 100%;
+}
+
+.pdf-viewer-highlight {
+  position: absolute;
+  outline: 2px solid #dc2626;
+  outline-offset: 2px;
 }
 
 .pdf-viewer-error {
@@ -809,46 +825,10 @@ main {
   margin: 0 0 var(--space-2);
 }
 
-.pdf-viewer-error button {
-  cursor: pointer;
-  padding: 0.3rem 0.9rem;
-  font-size: 0.8rem;
-  font-weight: 600;
-  border-radius: var(--radius-sm);
-  border: 1px solid #fde68a;
-  background: #fff;
-  color: var(--color-warning);
-}
-
 .pdf-viewer-status {
   font-size: 0.85rem;
   color: var(--color-text-secondary);
   margin: 0 0 var(--space-2);
-}
-
-.pdf-viewer-slow {
-  color: var(--color-warning);
-  background: var(--color-warning-bg);
-  border: 1px solid #fde68a;
-  border-radius: var(--radius-md);
-  padding: var(--space-3) var(--space-4);
-  font-size: 0.85rem;
-  margin-bottom: var(--space-2);
-}
-
-.pdf-viewer-slow p {
-  margin: 0 0 var(--space-2);
-}
-
-.pdf-viewer-slow button {
-  cursor: pointer;
-  padding: 0.3rem 0.9rem;
-  font-size: 0.8rem;
-  font-weight: 600;
-  border-radius: var(--radius-sm);
-  border: 1px solid #fde68a;
-  background: #fff;
-  color: var(--color-warning);
 }
 
 /* --- Finalize bar + modal --- */
@@ -951,14 +931,14 @@ main {
   background: var(--color-bg);
 }
 
-/* --- Signed screen --- */
+/* --- Finalized screen --- */
 
-.signed-screen {
+.finalized-screen {
   max-width: 560px;
   text-align: center;
 }
 
-.signed-badge {
+.finalized-badge {
   width: 56px;
   height: 56px;
   border-radius: 999px;
@@ -971,11 +951,11 @@ main {
   font-size: 1.6rem;
 }
 
-.signed-screen h2 {
+.finalized-screen h2 {
   margin: 0 0 var(--space-2);
 }
 
-.signed-screen > p {
+.finalized-screen > p {
   color: var(--color-text-secondary);
   font-size: 0.92rem;
   margin: 0 0 var(--space-6);

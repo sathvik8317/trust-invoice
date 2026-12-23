@@ -66,7 +66,7 @@ class JobOut(BaseModel):
     status: str
     error_message: str | None
     created_at: datetime
-    signed_at: datetime | None
+    finalized_at: datetime | None
 
 
 class UploadResponse(BaseModel):

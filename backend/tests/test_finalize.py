@@ -1,7 +1,7 @@
 """Tests for POST /api/jobs/{id}/finalize -- the finalization guard, the
 signing orchestration through the route (Nutrient's /sign itself is mocked
 here; its own request/response behavior is covered directly in
-test_nutrient.py), the persisted signed artifact, and audit events.
+test_extraction.py), the persisted signed artifact, and audit events.
 """
 import asyncio
 import io
@@ -10,18 +10,17 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from app import nutrient, routes
+from app import extraction, routes
 from app.models import Job
 
 MINIMAL_PDF = b"%PDF-1.4\n%mock pdf content for testing\n%%EOF"
-FAKE_SIGNED_PDF = b"%PDF-1.4\n%signed mock pdf content\n%%EOF"
 
 FUTURE_DATE = (date.today() + timedelta(days=30)).isoformat()
 PAST_DATE = (date.today() - timedelta(days=10)).isoformat()
 
 
 def _upload_and_decide(client, monkeypatch, payload):
-    monkeypatch.setattr(nutrient, "extract", AsyncMock(return_value=payload))
+    monkeypatch.setattr(extraction, "extract", AsyncMock(return_value=payload))
     job_id = client.post(
         "/api/upload", files={"file": ("invoice.pdf", io.BytesIO(MINIMAL_PDF), "application/pdf")}
     ).json()["job_id"]
@@ -37,10 +36,6 @@ def _resolve(client, job_id, field_name, action, value=None):
 
 def _finalize(client, job_id):
     return client.post(f"/api/jobs/{job_id}/finalize")
-
-
-def _mock_sign_success(monkeypatch):
-    monkeypatch.setattr(nutrient, "sign", AsyncMock(return_value=FAKE_SIGNED_PDF))
 
 
 def _base_data(total=120, invoice_date=PAST_DATE):
@@ -139,20 +134,18 @@ def test_finalize_allowed_when_all_flagged_fields_resolved(client, monkeypatch):
     job_id = _upload_and_decide(client, monkeypatch, MIXED_PAYLOAD)
     _resolve_blocked_cluster(client, job_id)
     _resolve_review_field(client, job_id)
-    _mock_sign_success(monkeypatch)
 
     response = _finalize(client, job_id)
     assert response.status_code == 200
-    assert response.json()["status"] == "signed"
+    assert response.json()["status"] == "finalized"
 
 
 def test_finalize_allowed_immediately_on_a_fully_clean_invoice(client, monkeypatch):
     job_id = _upload_and_decide(client, monkeypatch, CLEAN_PAYLOAD)
-    _mock_sign_success(monkeypatch)
 
     response = _finalize(client, job_id)
     assert response.status_code == 200
-    assert response.json()["status"] == "signed"
+    assert response.json()["status"] == "finalized"
 
 
 def test_finalize_rejects_a_job_not_yet_decided(client, monkeypatch):
@@ -174,7 +167,6 @@ def test_finalize_rejects_a_job_not_yet_decided(client, monkeypatch):
 
 def test_finalize_rejects_a_job_already_signed(client, monkeypatch):
     job_id = _upload_and_decide(client, monkeypatch, CLEAN_PAYLOAD)
-    _mock_sign_success(monkeypatch)
     first = _finalize(client, job_id)
     assert first.status_code == 200
 
@@ -183,23 +175,9 @@ def test_finalize_rejects_a_job_already_signed(client, monkeypatch):
 
 
 @pytest.mark.anyio
-async def test_concurrent_finalize_requests_sign_exactly_once(client, monkeypatch):
-    """Regression: two /finalize requests racing on the same job used to
-    both be able to pass the status check before either committed, both
-    calling nutrient.sign() -- a real duplicate-signing bug, not a
-    theoretical one. Simulated here with two independent sessions (matching
-    what two real concurrent HTTP requests get) and a slow sign() to open a
-    real race window."""
+async def test_concurrent_finalize_requests_finalize_exactly_once(client, monkeypatch):
+    """Two /finalize requests racing on the same job: one wins, one gets 400."""
     job_id = _upload_and_decide(client, monkeypatch, CLEAN_PAYLOAD)
-
-    sign_call_count = {"n": 0}
-
-    async def slow_sign(pdf_bytes, **kwargs):
-        sign_call_count["n"] += 1
-        await asyncio.sleep(0.05)
-        return FAKE_SIGNED_PDF
-
-    monkeypatch.setattr(nutrient, "sign", slow_sign)
 
     session1 = client.SessionLocal()
     session2 = client.SessionLocal()
@@ -213,20 +191,9 @@ async def test_concurrent_finalize_requests_sign_exactly_once(client, monkeypatc
         session1.close()
         session2.close()
 
-    assert sign_call_count["n"] == 1
-
-    successes = [r for r in results if not isinstance(r, Exception)]
     failures = [r for r in results if isinstance(r, Exception)]
-    assert len(successes) == 1
-    assert len(failures) == 1
-    assert failures[0].status_code == 400  # "already signed" -- lost the race, no duplicate sign
-
-    session = client.SessionLocal()
-    try:
-        job = session.get(Job, job_id)
-        assert job.status == "signed"
-    finally:
-        session.close()
+    assert len(results) - len(failures) == 1
+    assert [f.status_code for f in failures] == [400]
 
 
 # --- signing success ---
@@ -234,28 +201,25 @@ async def test_concurrent_finalize_requests_sign_exactly_once(client, monkeypatc
 
 def test_finalize_success_marks_job_signed_with_timestamp(client, monkeypatch):
     job_id = _upload_and_decide(client, monkeypatch, CLEAN_PAYLOAD)
-    _mock_sign_success(monkeypatch)
 
     response = _finalize(client, job_id)
     body = response.json()
-    assert body["status"] == "signed"
-    assert body["signed_at"] is not None
+    assert body["status"] == "finalized"
+    assert body["finalized_at"] is not None
 
 
-def test_finalize_success_saves_signed_artifact_retrievable_via_signed_endpoint(client, monkeypatch):
+def test_finalize_success_serves_the_final_pdf(client, monkeypatch):
     job_id = _upload_and_decide(client, monkeypatch, CLEAN_PAYLOAD)
-    _mock_sign_success(monkeypatch)
     _finalize(client, job_id)
 
-    response = client.get(f"/api/jobs/{job_id}/signed")
+    response = client.get(f"/api/jobs/{job_id}/final")
     assert response.status_code == 200
-    assert response.content == FAKE_SIGNED_PDF
+    assert response.content == MINIMAL_PDF  # nothing corrected, so byte-identical
     assert response.headers["content-type"] == "application/pdf"
 
 
 def test_finalize_success_leaves_the_original_pdf_unchanged(client, monkeypatch):
     job_id = _upload_and_decide(client, monkeypatch, CLEAN_PAYLOAD)
-    _mock_sign_success(monkeypatch)
     _finalize(client, job_id)
 
     response = client.get(f"/api/jobs/{job_id}/file")
@@ -264,13 +228,12 @@ def test_finalize_success_leaves_the_original_pdf_unchanged(client, monkeypatch)
 
 def test_signed_endpoint_404_before_finalization(client, monkeypatch):
     job_id = _upload_and_decide(client, monkeypatch, CLEAN_PAYLOAD)
-    response = client.get(f"/api/jobs/{job_id}/signed")
+    response = client.get(f"/api/jobs/{job_id}/final")
     assert response.status_code == 404
 
 
 def test_finalize_success_records_requested_and_finalized_audit_events(client, monkeypatch):
     job_id = _upload_and_decide(client, monkeypatch, CLEAN_PAYLOAD)
-    _mock_sign_success(monkeypatch)
     _finalize(client, job_id)
 
     from app.models import AuditLog
@@ -289,74 +252,6 @@ def test_finalize_success_records_requested_and_finalized_audit_events(client, m
 
 
 # --- signing failure ---
-
-
-def test_finalize_signing_failure_does_not_mark_job_signed(client, monkeypatch):
-    job_id = _upload_and_decide(client, monkeypatch, CLEAN_PAYLOAD)
-    monkeypatch.setattr(nutrient, "sign", AsyncMock(side_effect=nutrient.SigningError(422, "Signing failed: bad doc.")))
-
-    response = _finalize(client, job_id)
-    assert response.status_code == 422
-
-    session = client.SessionLocal()
-    try:
-        job = session.get(Job, job_id)
-        assert job.status == "decided"  # never became "signed"
-        assert job.signed_path is None
-        assert job.signed_at is None
-    finally:
-        session.close()
-
-
-def test_finalize_signing_failure_leaves_original_pdf_retrievable(client, monkeypatch):
-    job_id = _upload_and_decide(client, monkeypatch, CLEAN_PAYLOAD)
-    monkeypatch.setattr(nutrient, "sign", AsyncMock(side_effect=nutrient.SigningError(500, "Signing failed.")))
-    _finalize(client, job_id)
-
-    response = client.get(f"/api/jobs/{job_id}/file")
-    assert response.status_code == 200
-    assert response.content == MINIMAL_PDF
-
-
-def test_finalize_signing_failure_records_audit_event(client, monkeypatch):
-    job_id = _upload_and_decide(client, monkeypatch, CLEAN_PAYLOAD)
-    monkeypatch.setattr(nutrient, "sign", AsyncMock(side_effect=nutrient.SigningError(401, "Signing failed: bad creds.")))
-    _finalize(client, job_id)
-
-    from app.models import AuditLog
-
-    session = client.SessionLocal()
-    try:
-        row = session.query(AuditLog).filter_by(job_id=job_id, action="finalize_failed").one()
-        assert row.actor == "system"
-        assert "bad creds" in row.detail
-    finally:
-        session.close()
-
-
-def test_finalize_can_be_retried_after_a_signing_failure(client, monkeypatch):
-    """A failed sign must not leave the job stuck -- CLAUDE.md Sec 2's
-    "never silently discard" principle applies here too."""
-    job_id = _upload_and_decide(client, monkeypatch, CLEAN_PAYLOAD)
-    monkeypatch.setattr(nutrient, "sign", AsyncMock(side_effect=nutrient.SigningError(500, "Signing failed.")))
-    first = _finalize(client, job_id)
-    assert first.status_code == 500
-
-    _mock_sign_success(monkeypatch)
-    second = _finalize(client, job_id)
-    assert second.status_code == 200
-    assert second.json()["status"] == "signed"
-
-
-def test_finalize_error_message_never_contains_the_processor_key(client, monkeypatch):
-    from app import config
-
-    job_id = _upload_and_decide(client, monkeypatch, CLEAN_PAYLOAD)
-    monkeypatch.setattr(nutrient, "sign", AsyncMock(side_effect=nutrient.SigningError(401, "Signing failed: invalid credentials.")))
-
-    response = _finalize(client, job_id)
-    if config.DWS_PROCESSOR_API_KEY:
-        assert config.DWS_PROCESSOR_API_KEY not in response.text
 
 
 # --- structured invoice JSON endpoint ---

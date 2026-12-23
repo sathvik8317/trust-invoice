@@ -52,7 +52,7 @@ def test_record_correction(db_session):
 
 def test_record_finalization(db_session):
     job = _make_job(db_session)
-    entry = audit.record_finalization(db_session, job.id, detail="signed")
+    entry = audit.record_finalization(db_session, job.id, detail="finalized")
 
     assert entry.actor == "system"
     assert entry.action == "finalized"

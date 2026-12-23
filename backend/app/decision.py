@@ -1,7 +1,7 @@
 """Trust Decision Engine -- CLAUDE.md Sec 9, PRD Sec 4.2.
 
-Combines DWS confidence (a heuristic signal, never a probability -- CLAUDE.md
-Sec 5) with Phase 5's validation results into exactly three outcomes per
+Combines extraction confidence (is the value printed in the PDF? not a
+probability) with Phase 5's validation results into exactly three outcomes per
 field: Auto-approved, Human review required, Blocked. Pure function -- no
 DB, no AI, no external calls.
 
@@ -22,7 +22,7 @@ BLOCKED = "blocked"
 
 # PRD Sec 4.3's own canonical examples, reused verbatim rather than
 # reinvented.
-LOW_CONFIDENCE_REASON = "OCR ambiguity detected, extracted value has lower than usual confidence."
+LOW_CONFIDENCE_REASON = "Low extraction confidence: the value is not printed word for word in the document."
 MISSING_FIELD_REASON = "Field could not be found in the document."
 
 
@@ -35,7 +35,7 @@ class FieldDecision:
 def decide(fields: dict, validation_results: list[RuleResult]) -> dict[str, FieldDecision]:
     """Returns one FieldDecision per field name present in `fields`
     (name -> {"present": bool, "confidence": float | None, ...} -- the same
-    shape nutrient.flatten() and validation.run() use)."""
+    shape extraction.flatten() and validation.run() use)."""
     hard_failures_by_field: dict[str, list[RuleResult]] = {}
     soft_failures_by_field: dict[str, list[RuleResult]] = {}
 

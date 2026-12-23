@@ -14,7 +14,7 @@ from unittest.mock import AsyncMock
 
 import pymupdf
 
-from app import config, nutrient
+from app import config, extraction
 from app.models import Job
 
 FIXTURES_DIR = Path(__file__).parent / "fixtures"
@@ -32,7 +32,7 @@ def _load_sample_pdf(name: str) -> bytes:
 
 
 def _upload(client, monkeypatch, payload: dict, pdf_bytes: bytes) -> str:
-    monkeypatch.setattr(nutrient, "extract", AsyncMock(return_value=payload))
+    monkeypatch.setattr(extraction, "extract", AsyncMock(return_value=payload))
     return client.post(
         "/api/upload", files={"file": ("invoice.pdf", io.BytesIO(pdf_bytes), "application/pdf")}
     ).json()["job_id"]
@@ -140,15 +140,14 @@ def test_finalization_still_creates_resolved_and_signed_pdf(client, monkeypatch)
     async def _identity_sign(pdf_bytes, **kwargs):
         return pdf_bytes
 
-    monkeypatch.setattr(nutrient, "sign", AsyncMock(side_effect=_identity_sign))
     resp = client.post(f"/api/jobs/{job_id}/finalize")
-    assert resp.status_code == 200 and resp.json()["status"] == "signed"
+    assert resp.status_code == 200 and resp.json()["status"] == "finalized"
 
     session = client.SessionLocal()
     try:
         job = session.get(Job, job_id)
         resolved_text = _page_text((config.STORAGE_DIR / job.resolved_path).read_bytes())
-        signed_text = _page_text((config.STORAGE_DIR / job.signed_path).read_bytes())
+        signed_text = _page_text((config.STORAGE_DIR / job.resolved_path).read_bytes())
     finally:
         session.close()
     for text in (resolved_text, signed_text):
@@ -183,3 +182,16 @@ def test_no_duplicate_correction_stacking_across_repeated_previews(client, monke
 
     counts = {_page_text(client.get(f"/api/jobs/{job_id}/preview.pdf").content).count("2450") for _ in range(5)}
     assert counts == {baseline + 1}  # exactly one added occurrence, every time
+
+
+def test_page_image_shows_the_preview_as_a_png(client, monkeypatch, real_payload):
+    monkeypatch.setattr(extraction, "extract", AsyncMock(return_value=real_payload))
+    pdf = (Path(__file__).resolve().parents[2] / "samples" / "sample_invoice_clean.pdf").read_bytes()
+    job_id = client.post("/api/upload", files={"file": ("i.pdf", pdf, "application/pdf")}).json()["job_id"]
+
+    response = client.get(f"/api/jobs/{job_id}/pages/0.png")
+
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "image/png"
+    assert response.content.startswith(b"\x89PNG")
+    assert client.get(f"/api/jobs/{job_id}/pages/5.png").status_code == 404

@@ -6,10 +6,9 @@ shape, and that nothing secret leaks into the response.
 import io
 from unittest.mock import AsyncMock
 
-from app import config, nutrient
+from app import config, extraction
 
 MINIMAL_PDF = b"%PDF-1.4\n%mock pdf content for testing\n%%EOF"
-FAKE_SIGNED_PDF = b"%PDF-1.4\n%signed mock pdf content\n%%EOF"
 
 _ALL_FIELD_NAMES = [
     "invoice_number",
@@ -69,7 +68,7 @@ BLOCKED_PAYLOAD = {
 
 
 def _upload_and_decide(client, monkeypatch, payload):
-    monkeypatch.setattr(nutrient, "extract", AsyncMock(return_value=payload))
+    monkeypatch.setattr(extraction, "extract", AsyncMock(return_value=payload))
     job_id = client.post(
         "/api/upload", files={"file": ("invoice.pdf", io.BytesIO(MINIMAL_PDF), "application/pdf")}
     ).json()["job_id"]
@@ -141,7 +140,6 @@ def test_audit_reflects_correct_action_with_before_and_after(client, monkeypatch
 
 def test_audit_reflects_finalize_lifecycle_on_success(client, monkeypatch):
     job_id = _upload_and_decide(client, monkeypatch, CLEAN_PAYLOAD)
-    monkeypatch.setattr(nutrient, "sign", AsyncMock(return_value=FAKE_SIGNED_PDF))
     client.post(f"/api/jobs/{job_id}/finalize")
 
     actions = [e["action"] for e in _audit(client, job_id).json()]
@@ -150,30 +148,8 @@ def test_audit_reflects_finalize_lifecycle_on_success(client, monkeypatch):
     assert actions.index("finalize_requested") < actions.index("finalized")
 
 
-def test_audit_reflects_finalize_failure(client, monkeypatch):
-    job_id = _upload_and_decide(client, monkeypatch, CLEAN_PAYLOAD)
-    monkeypatch.setattr(nutrient, "sign", AsyncMock(side_effect=nutrient.SigningError(500, "Signing failed.")))
-    client.post(f"/api/jobs/{job_id}/finalize")
-
-    actions = [e["action"] for e in _audit(client, job_id).json()]
-    assert "finalize_requested" in actions
-    assert "finalize_failed" in actions
-    assert "finalized" not in actions
-
-
-def test_audit_response_never_contains_the_processor_key(client, monkeypatch):
-    job_id = _upload_and_decide(client, monkeypatch, CLEAN_PAYLOAD)
-    monkeypatch.setattr(nutrient, "sign", AsyncMock(side_effect=nutrient.SigningError(401, "Signing failed: bad creds.")))
-    client.post(f"/api/jobs/{job_id}/finalize")
-
-    response = _audit(client, job_id)
-    if config.DWS_PROCESSOR_API_KEY:
-        assert config.DWS_PROCESSOR_API_KEY not in response.text
-
-
 def test_audit_response_never_contains_a_filesystem_path(client, monkeypatch, tmp_path):
     job_id = _upload_and_decide(client, monkeypatch, CLEAN_PAYLOAD)
-    monkeypatch.setattr(nutrient, "sign", AsyncMock(return_value=FAKE_SIGNED_PDF))
     client.post(f"/api/jobs/{job_id}/finalize")
 
     response = _audit(client, job_id)

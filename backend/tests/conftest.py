@@ -8,7 +8,7 @@ from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from app import config, models, nutrient  # noqa: F401 -- models registers tables on Base.metadata
+from app import config, models, extraction  # noqa: F401 -- models registers tables on Base.metadata
 from app import db as db_module
 from app.db import Base, get_db
 from app.main import app
@@ -95,9 +95,9 @@ def client(tmp_path, monkeypatch):
     # runs the background extraction task synchronously, so an unmocked
     # upload would otherwise make a real network call. Tests that want a
     # specific extraction outcome override this with their own
-    # monkeypatch.setattr(nutrient, "extract", ...) inside the test body.
+    # monkeypatch.setattr(extraction, "extract", ...) inside the test body.
     monkeypatch.setattr(
-        nutrient, "extract", AsyncMock(side_effect=nutrient.ExtractionError("Test mode: DWS not called."))
+        extraction, "extract", AsyncMock(side_effect=extraction.ExtractionError("Test mode: DWS not called."))
     )
 
     test_client = TestClient(app)

@@ -21,14 +21,11 @@ export function getJobFileUrl(jobId) {
   return `/api/jobs/${jobId}/file`;
 }
 
-// The current review document: original + persisted human corrections,
-// rebuilt server-side per request (never mutates the original). `version`
-// is a deterministic token over the current correction set -- pass it so
-// the browser refetches exactly when a correction changed, and not
-// otherwise. Empty/falsy version -> no query string (identical to the
-// original, no corrections yet).
-export function getJobPreviewUrl(jobId, version) {
-  const base = `/api/jobs/${jobId}/preview.pdf`;
+// One page of the current review document: original + persisted human
+// corrections, rebuilt server-side per request. `version` is a token over the
+// correction set, so the browser refetches exactly when a correction changed.
+export function getPageImageUrl(jobId, pageIndex, version) {
+  const base = `/api/jobs/${jobId}/pages/${pageIndex}.png`;
   return version ? `${base}?v=${encodeURIComponent(version)}` : base;
 }
 
@@ -40,8 +37,8 @@ export function finalizeJob(jobId) {
   return axios.post(`/api/jobs/${jobId}/finalize`).then((res) => res.data);
 }
 
-export function getSignedFileUrl(jobId) {
-  return `/api/jobs/${jobId}/signed`;
+export function getFinalFileUrl(jobId) {
+  return `/api/jobs/${jobId}/final`;
 }
 
 export function getInvoiceJsonUrl(jobId) {

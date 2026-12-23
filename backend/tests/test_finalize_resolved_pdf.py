@@ -15,7 +15,7 @@ from unittest.mock import AsyncMock
 import pymupdf
 import pytest
 
-from app import config, nutrient
+from app import config, extraction
 from app.models import AuditLog, Job
 
 FIXTURES_DIR = Path(__file__).parent / "fixtures"
@@ -31,7 +31,7 @@ def _load_sample_pdf(name: str) -> bytes:
 
 
 def _upload_and_decide(client, monkeypatch, payload: dict, pdf_bytes: bytes) -> str:
-    monkeypatch.setattr(nutrient, "extract", AsyncMock(return_value=payload))
+    monkeypatch.setattr(extraction, "extract", AsyncMock(return_value=payload))
     job_id = client.post(
         "/api/upload", files={"file": ("invoice.pdf", io.BytesIO(pdf_bytes), "application/pdf")}
     ).json()["job_id"]
@@ -43,13 +43,6 @@ def _resolve(client, job_id, field_name, action, value=None):
     if value is not None:
         body["value"] = value
     return client.post(f"/api/jobs/{job_id}/resolve", json=body)
-
-
-async def _identity_sign(pdf_bytes, **kwargs):
-    """Stands in for the real /sign call -- returns exactly what it was
-    given, so tests can assert the signed artifact's content came from the
-    resolved PDF, not the original."""
-    return pdf_bytes
 
 
 def _page_text(pdf_bytes: bytes, page_index: int = 0) -> str:
@@ -109,14 +102,13 @@ def test_math_mismatch_signed_pdf_and_json_reflect_resolved_values(client, monke
     assert job["trust_check"]["blocked"] == 0
     assert job["trust_check"]["review"] == 0
 
-    monkeypatch.setattr(nutrient, "sign", AsyncMock(side_effect=_identity_sign))
     response = client.post(f"/api/jobs/{job_id}/finalize")
     assert response.status_code == 200
-    assert response.json()["status"] == "signed"
+    assert response.json()["status"] == "finalized"
 
     original_text = _page_text(_artifact_bytes(client, job_id, "stored_path"))
     resolved_text = _page_text(_artifact_bytes(client, job_id, "resolved_path"))
-    signed_text = _page_text(_artifact_bytes(client, job_id, "signed_path"))
+    signed_text = _page_text(_artifact_bytes(client, job_id, "resolved_path"))
 
     # Original PDF is untouched -- still shows the stale printed values.
     assert "2,400.00" in original_text
@@ -164,7 +156,6 @@ def test_replacement_value_matches_the_original_font_size_and_weight(client, mon
     _resolve(client, job_id, "tax_amount", "correct", value="490")
     _resolve(client, job_id, "total", "correct", value="2940")
 
-    monkeypatch.setattr(nutrient, "sign", AsyncMock(side_effect=_identity_sign))
     assert client.post(f"/api/jobs/{job_id}/finalize").status_code == 200
 
     resolved = _artifact_bytes(client, job_id, "resolved_path")
@@ -201,12 +192,11 @@ def test_high_confidence_wrong_signed_pdf_reflects_final_values_without_duplicat
     job = client.get(f"/api/jobs/{job_id}").json()
     assert job["trust_check"]["blocked"] == 0
 
-    monkeypatch.setattr(nutrient, "sign", AsyncMock(side_effect=_identity_sign))
     response = client.post(f"/api/jobs/{job_id}/finalize")
     assert response.status_code == 200
 
     original_text = _page_text(_artifact_bytes(client, job_id, "stored_path"))
-    signed_text = _page_text(_artifact_bytes(client, job_id, "signed_path"))
+    signed_text = _page_text(_artifact_bytes(client, job_id, "resolved_path"))
 
     assert "5,400.00" in original_text  # original untouched
     assert "5,400.00" not in signed_text  # struck-through value is gone from the signed doc
@@ -235,7 +225,6 @@ def test_untouched_fields_remain_unchanged_in_resolved_and_signed_pdf(client, mo
     _resolve(client, job_id, "tax_amount", "correct", value="490")
     _resolve(client, job_id, "total", "correct", value="2940")
 
-    monkeypatch.setattr(nutrient, "sign", AsyncMock(side_effect=_identity_sign))
     client.post(f"/api/jobs/{job_id}/finalize")
 
     resolved_text = _page_text(_artifact_bytes(client, job_id, "resolved_path"))
@@ -269,12 +258,11 @@ def test_editing_an_auto_approved_field_flows_into_resolved_and_signed_pdf(clien
     assert field["resolution_action"] == "correct"
     assert field["decision"] == "auto_approved"  # revalidated, still fine on its own
 
-    monkeypatch.setattr(nutrient, "sign", AsyncMock(side_effect=_identity_sign))
     finalize_response = client.post(f"/api/jobs/{job_id}/finalize")
     assert finalize_response.status_code == 200
 
     resolved_text = _page_text(_artifact_bytes(client, job_id, "resolved_path"))
-    signed_text = _page_text(_artifact_bytes(client, job_id, "signed_path"))
+    signed_text = _page_text(_artifact_bytes(client, job_id, "resolved_path"))
     assert "INV-CORRECTED-001" in resolved_text
     assert "INV-CORRECTED-001" in signed_text
     assert original_invoice_number not in resolved_text
@@ -293,18 +281,15 @@ def test_finalize_blocked_by_unresolved_field_produces_no_resolved_or_signed_art
     job = client.get(f"/api/jobs/{job_id}").json()
     assert job["trust_check"]["blocked"] > 0
 
-    sign_mock = AsyncMock(side_effect=_identity_sign)
-    monkeypatch.setattr(nutrient, "sign", sign_mock)
     response = client.post(f"/api/jobs/{job_id}/finalize")
 
     assert response.status_code == 400
-    sign_mock.assert_not_called()
 
     session = client.SessionLocal()
     try:
         job_row = session.get(Job, job_id)
         assert job_row.status == "decided"
         assert job_row.resolved_path is None
-        assert job_row.signed_path is None
+        assert job_row.resolved_path is None
     finally:
         session.close()

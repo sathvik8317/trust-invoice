@@ -1,10 +1,9 @@
 import { useState } from "react";
 import { finalizeJob } from "../api.js";
 
-// The one confirmation gate before signing -- Cancel sends nothing to DWS.
-// Signing is the only irreversible-style action in this flow (CLAUDE.md
-// Sec 15 Decision 1/2), so it keeps this step even though Confirm/Correct
-// elsewhere don't need one.
+// The one confirmation gate before signing -- Cancel changes nothing.
+// Finalizing is the only irreversible step in this flow, so it keeps this
+// confirmation even though Confirm/Correct elsewhere don't need one.
 export default function FinalizeModal({ jobId, onCancel, onFinalized }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
@@ -16,7 +15,7 @@ export default function FinalizeModal({ jobId, onCancel, onFinalized }) {
       const updatedJob = await finalizeJob(jobId);
       onFinalized(updatedJob);
     } catch (err) {
-      setError(err.response?.data?.detail || "Signing failed. Please try again.");
+      setError(err.response?.data?.detail || "Finalizing failed. Please try again.");
       setBusy(false);
     }
   }
@@ -24,8 +23,8 @@ export default function FinalizeModal({ jobId, onCancel, onFinalized }) {
   return (
     <div className="modal-backdrop" onClick={busy ? undefined : onCancel}>
       <div className="modal finalize-modal" onClick={(event) => event.stopPropagation()}>
-        <h3>Finalize &amp; Sign</h3>
-        <p>You are about to digitally sign this document. This action cannot be undone.</p>
+        <h3>Finalize</h3>
+        <p>You are about to finalize this document. This action cannot be undone.</p>
 
         {error && <p className="error-message">{error}</p>}
 
@@ -34,7 +33,7 @@ export default function FinalizeModal({ jobId, onCancel, onFinalized }) {
             Cancel
           </button>
           <button type="button" onClick={handleConfirm} disabled={busy}>
-            {busy ? "Signing…" : "Confirm & Sign"}
+            {busy ? "Finalizing…" : "Confirm"}
           </button>
         </div>
       </div>

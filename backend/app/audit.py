@@ -84,16 +84,16 @@ def record_correction(
 
 
 def record_finalization_requested(db: Session, job_id: str, detail: str | None = None) -> AuditLog:
-    """Reviewer event: Finalize & Sign was requested, before the DWS call."""
+    """Reviewer event: Finalize was requested."""
     return _append(db, job_id, actor="reviewer", action="finalize_requested", detail=detail)
 
 
 def record_finalization(db: Session, job_id: str, detail: str | None = None) -> AuditLog:
-    """System event: the document was signed/finalized successfully."""
+    """System event: the document was finalized successfully."""
     return _append(db, job_id, actor="system", action="finalized", detail=detail)
 
 
 def record_finalization_failed(db: Session, job_id: str, detail: str | None = None) -> AuditLog:
-    """System event: signing was attempted but failed -- the job is not
-    marked signed and the original PDF is untouched."""
+    """System event: finalizing failed -- the job is not
+    marked finalized and the original PDF is untouched."""
     return _append(db, job_id, actor="system", action="finalize_failed", detail=detail)

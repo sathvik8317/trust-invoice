@@ -1,7 +1,7 @@
 """Deterministic validation rule engine -- CLAUDE.md Sec 9.
 
-No AI calls, no DWS calls, no external services. Pure functions over the
-already-flattened field dict shape nutrient.flatten() produces
+No AI calls, no model calls, no external services. Pure functions over the
+already-flattened field dict shape extraction.flatten() produces
 (name -> {"value", "numeric_value", "present", ...}).
 
 Every rule returns `passed`, `failed`, or `skipped` -- never raises for a

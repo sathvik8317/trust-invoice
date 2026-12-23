@@ -36,7 +36,7 @@ function formatConfidence(confidence) {
   // Never framed as a probability ("X% likely correct") -- CLAUDE.md Sec 5:
   // confidence is a heuristic signal, not a probability.
   if (confidence === null || confidence === undefined) return null;
-  return `Extraction confidence: ${(confidence * 100).toFixed(1)}%`;
+  return confidence === 1 ? "Found word for word in the document" : "Not found word for word in the document";
 }
 
 // field.value is the raw extraction, preserved forever (CLAUDE.md Decision
@@ -111,7 +111,7 @@ function fieldNameForReason(fields, reason) {
   return match?.name ?? null;
 }
 
-export default function TrustCheckSummary({ job, onJobUpdated, onSigned }) {
+export default function TrustCheckSummary({ job, onJobUpdated, onFinalized }) {
   const [selectedFieldName, setSelectedFieldName] = useState(null);
   const [toast, setToast] = useState(null);
   const [showFinalizeModal, setShowFinalizeModal] = useState(false);
@@ -157,7 +157,7 @@ export default function TrustCheckSummary({ job, onJobUpdated, onSigned }) {
     <div className="screen trust-check-summary">
       <h2>Trust Check</h2>
       <p className="trust-check-explainer">
-        Two independent checks: <strong>confidence</strong> (how confidently DWS read each value) and{" "}
+        Two independent checks: <strong>confidence</strong> (whether each value is printed in the document) and{" "}
         <strong>validation</strong> (whether the value makes sense). Neither is combined into a single score.
       </p>
 
@@ -242,7 +242,7 @@ export default function TrustCheckSummary({ job, onJobUpdated, onSigned }) {
           disabled={!canFinalize}
           onClick={() => setShowFinalizeModal(true)}
         >
-          Finalize &amp; Sign
+          Finalize
         </button>
         {unresolvedCount > 0 && (
           <span className="finalize-hint">
@@ -267,7 +267,7 @@ export default function TrustCheckSummary({ job, onJobUpdated, onSigned }) {
           onCancel={() => setShowFinalizeModal(false)}
           onFinalized={(updatedJob) => {
             setShowFinalizeModal(false);
-            onSigned(updatedJob);
+            onFinalized(updatedJob);
           }}
         />
       )}

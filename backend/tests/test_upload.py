@@ -1,7 +1,7 @@
 import io
 from unittest.mock import AsyncMock
 
-from app import config, nutrient
+from app import config, extraction
 
 MINIMAL_PDF = b"%PDF-1.4\n%mock pdf content for testing\n%%EOF"
 
@@ -66,7 +66,7 @@ def test_upload_creates_job_row_with_correct_identity(client, monkeypatch, real_
     extraction here keeps this test from depending on a real DWS call,
     since TestClient runs the background task synchronously before
     client.post() returns."""
-    monkeypatch.setattr(nutrient, "extract", AsyncMock(return_value=real_payload))
+    monkeypatch.setattr(extraction, "extract", AsyncMock(return_value=real_payload))
 
     response = _upload(client)
     job_id = response.json()["job_id"]

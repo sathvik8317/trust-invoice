@@ -1,6 +1,6 @@
 import { useState } from "react";
 import PdfViewer from "./PdfViewer.jsx";
-import { getJobPreviewUrl, resolveField } from "../api.js";
+import { getPageImageUrl, resolveField } from "../api.js";
 
 const DECISION_LABELS = {
   auto_approved: "Auto-approved",
@@ -25,7 +25,7 @@ function formatFieldName(name) {
 
 function formatConfidence(confidence) {
   if (confidence === null || confidence === undefined) return null;
-  return `Extraction confidence: ${(confidence * 100).toFixed(1)}%`;
+  return confidence === 1 ? "Found word for word in the document" : "Not found word for word in the document";
 }
 
 // field.value is the raw extraction, preserved forever (CLAUDE.md Decision
@@ -73,10 +73,8 @@ function previewVersion(fields) {
     .join("|");
 }
 
-// Resolves the field's source bbox and its DWS page dimensions (job.pages
-// is indexed by page_index, per CLAUDE.md's Response structure note) --
-// PdfViewer converts these into a highlight inside the real Viewer itself
-// (item 5: no more separate CSS-box preview alongside it).
+// The field's source box and its page size (job.pages is indexed by
+// page_index), both in PDF points.
 function sourceRegion(job, field) {
   const bbox = field.bbox || field.source_bboxes?.[0]?.bbox;
   const page = field.page_index != null ? job.pages[field.page_index] : null;
@@ -194,11 +192,10 @@ export default function FieldDetailDrawer({ job, field, onClose, onResolved, onT
           )}
 
           <PdfViewer
-            documentUrl={getJobPreviewUrl(job.id, previewVersion(job.fields))}
-            pageIndex={field.page_index}
+            imageUrl={getPageImageUrl(job.id, field.page_index ?? 0, previewVersion(job.fields))}
             bbox={region.bbox}
-            dwsPageWidth={region.page?.width}
-            dwsPageHeight={region.page?.height}
+            pageWidth={region.page?.width}
+            pageHeight={region.page?.height}
           />
         </div>
 

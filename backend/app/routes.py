@@ -3,9 +3,9 @@
 
 Phase 4-9 wire upload -> background extraction -> flattened fields ->
 validation -> decision -> job status, plus the reviewer resolve flow.
-Phase 10 adds finalize -> sign -> signed artifact.
+Finalize writes the corrected PDF.
 """
-import asyncio
+import hashlib
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -13,8 +13,9 @@ from pathlib import Path
 from fastapi import APIRouter, BackgroundTasks, Depends, File, HTTPException, Response, UploadFile
 from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
+import pymupdf
 
-from app import audit, config, decision, invoice_output, nutrient, pdf_resolve, schemas, validation
+from app import audit, config, decision, duplicates, extraction, invoice_output, pdf_resolve, schemas, validation
 from app import db as db_module
 from app.db import get_db
 from app.models import AuditLog, Field, Job, Validation
@@ -22,22 +23,6 @@ from app.models import AuditLog, Field, Job, Validation
 router = APIRouter()
 
 PDF_MAGIC = b"%PDF-"
-
-# ponytail: process-local, never evicted -- fine at this app's single-worker
-# demo scale (a handful of jobs per session). Serializes concurrent
-# /finalize calls for the same job so two racing requests can't both pass
-# the status check and both call nutrient.sign(). A multi-worker deployment
-# would need a DB-level guard instead.
-_finalize_locks: dict[str, asyncio.Lock] = {}
-
-
-def _finalize_lock(job_id: str) -> asyncio.Lock:
-    lock = _finalize_locks.get(job_id)
-    if lock is None:
-        lock = asyncio.Lock()
-        _finalize_locks[job_id] = lock
-    return lock
-
 
 @router.post("/upload", response_model=schemas.UploadResponse, status_code=201)
 async def upload_invoice(
@@ -67,6 +52,7 @@ async def upload_invoice(
         id=job_id,
         filename=file.filename or "invoice.pdf",
         stored_path=stored_filename,
+        file_hash=hashlib.sha256(contents).hexdigest(),
         status="uploaded",
     )
     db.add(job)
@@ -145,6 +131,17 @@ def get_job_preview(job_id: str, db: Session = Depends(get_db)):
     return Response(content=preview_bytes, media_type="application/pdf")
 
 
+@router.get("/jobs/{job_id}/pages/{page_index}.png")
+def get_job_page_image(job_id: str, page_index: int, db: Session = Depends(get_db)):
+    """One page of the review document (see get_job_preview) as an image."""
+    preview = get_job_preview(job_id, db)
+    with pymupdf.open(stream=preview.body, filetype="pdf") as doc:
+        if not 0 <= page_index < doc.page_count:
+            raise HTTPException(status_code=404, detail="Page not found.")
+        png = doc[page_index].get_pixmap(dpi=144).tobytes("png")
+    return Response(content=png, media_type="image/png")
+
+
 @router.post("/jobs/{job_id}/resolve", response_model=schemas.JobDetailOut)
 def resolve_field(job_id: str, body: schemas.ResolveRequest, db: Session = Depends(get_db)):
     job = db.get(Job, job_id)
@@ -157,7 +154,7 @@ def resolve_field(job_id: str, body: schemas.ResolveRequest, db: Session = Depen
     if field.decision is None:
         raise HTTPException(status_code=400, detail="This field does not require resolution.")
     # An Auto-approved field has nothing to force-approve (Confirm), but can
-    # still be Edited (Correct) -- e.g. a human catches a value DWS/the
+    # still be Edited (Correct) -- e.g. a human catches a value the model/the
     # rules missed. Re-validation below decides the resulting state; editing
     # never approves a field purely because the request succeeded.
     if field.decision == decision.AUTO_APPROVED and body.action != "correct":
@@ -213,7 +210,7 @@ def _apply_correction(db: Session, job_id: str, field: Field, new_value: str):
 
     all_fields = db.query(Field).filter_by(job_id=job_id).all()
     fields_by_name = {f.name: _effective_field_data(f) for f in all_fields}
-    results = validation.run(fields_by_name)
+    results = validation.run(fields_by_name) + [duplicates.check(db, db.get(Job, job_id), fields_by_name)]
 
     db.query(Validation).filter_by(job_id=job_id).delete()
     for result in results:
@@ -244,79 +241,63 @@ def _apply_correction(db: Session, job_id: str, field: Field, new_value: str):
 
 @router.post("/jobs/{job_id}/finalize", response_model=schemas.JobDetailOut)
 async def finalize_job(job_id: str, db: Session = Depends(get_db)):
+    # async with no await inside: requests run one at a time on the event loop,
+    # so two racing calls can't both pass the status check.
     job = db.get(Job, job_id)
     if job is None:
         raise HTTPException(status_code=404, detail="Job not found.")
+    db.refresh(job)
+    if job.status == "finalized":
+        raise HTTPException(status_code=400, detail="This job has already been finalized.")
+    if job.status != "decided":
+        raise HTTPException(status_code=400, detail="This job is not ready to finalize yet.")
 
-    async with _finalize_lock(job_id):
-        # Re-read after acquiring: a concurrent request may have finished
-        # (or failed) while this one was waiting for the lock.
-        db.refresh(job)
-        if job.status == "signed":
-            raise HTTPException(status_code=400, detail="This job has already been signed.")
-        if job.status != "decided":
-            raise HTTPException(status_code=400, detail="This job is not ready to finalize yet.")
+    fields = db.query(Field).filter_by(job_id=job_id).all()
+    # Re-checked server-side regardless of what the frontend believes.
+    unresolved = [f for f in fields if f.decision in (decision.REVIEW, decision.BLOCKED) and not f.resolved]
+    if unresolved:
+        raise HTTPException(status_code=400, detail="All flagged fields must be resolved before finalizing.")
 
-        fields = db.query(Field).filter_by(job_id=job_id).all()
-        # Re-checked server-side regardless of what the frontend believes --
-        # a stale UI must not be able to force a premature sign.
-        unresolved = [f for f in fields if f.decision in (decision.REVIEW, decision.BLOCKED) and not f.resolved]
-        if unresolved:
-            raise HTTPException(status_code=400, detail="All flagged fields must be resolved before finalizing.")
+    audit.record_finalization_requested(db, job_id, detail="Finalize requested.")
 
-        audit.record_finalization_requested(db, job_id, detail="Finalize & Sign requested.")
+    try:
+        original_bytes = (config.STORAGE_DIR / job.stored_path).read_bytes()
+    except OSError:
+        audit.record_finalization_failed(db, job_id, detail="The original document could not be read.")
+        raise HTTPException(status_code=500, detail="The original document could not be read.")
 
-        try:
-            original_bytes = (config.STORAGE_DIR / job.stored_path).read_bytes()
-        except OSError:
-            audit.record_finalization_failed(db, job_id, detail="The original document could not be read.")
-            raise HTTPException(status_code=500, detail="The original document could not be read for signing.")
+    # job.stored_path is never modified -- this is a separate artifact with
+    # the human corrections applied.
+    try:
+        resolved_bytes = pdf_resolve.build_resolved_pdf(original_bytes, _corrections_for_pdf(job, fields))
+    except pdf_resolve.PdfResolveError as exc:
+        audit.record_finalization_failed(db, job_id, detail=f"Could not prepare the corrected document: {exc}")
+        raise HTTPException(status_code=500, detail="Could not prepare the corrected document.")
 
-        # The original PDF (job.stored_path) is never modified -- this
-        # builds a separate artifact with resolved corrections applied, so
-        # the signed document reflects the effective, human-corrected
-        # values rather than the stale printed/extracted ones.
-        try:
-            resolved_bytes = pdf_resolve.build_resolved_pdf(original_bytes, _corrections_for_pdf(job, fields))
-        except pdf_resolve.PdfResolveError as exc:
-            audit.record_finalization_failed(db, job_id, detail=f"Could not prepare the corrected document: {exc}")
-            raise HTTPException(status_code=500, detail="Could not prepare the corrected document for signing.")
+    resolved_filename = f"{job_id}_resolved.pdf"
+    (config.STORAGE_DIR / resolved_filename).write_bytes(resolved_bytes)
 
-        resolved_filename = f"{job_id}_resolved.pdf"
-        (config.STORAGE_DIR / resolved_filename).write_bytes(resolved_bytes)
-        job.resolved_path = resolved_filename
-        db.commit()
+    job.resolved_path = resolved_filename
+    job.status = "finalized"
+    job.finalized_at = datetime.now(timezone.utc)
+    db.commit()
 
-        try:
-            signed_bytes = await nutrient.sign(resolved_bytes)
-        except nutrient.SigningError as exc:
-            audit.record_finalization_failed(db, job_id, detail=str(exc))
-            raise HTTPException(status_code=exc.status_code, detail=str(exc))
-
-        signed_filename = f"{job_id}_signed.pdf"
-        (config.STORAGE_DIR / signed_filename).write_bytes(signed_bytes)
-
-        job.signed_path = signed_filename
-        job.status = "signed"
-        job.signed_at = datetime.now(timezone.utc)
-        db.commit()
-
-        audit.record_finalization(db, job_id, detail="Document signed successfully.")
-        db.refresh(job)
-        return _build_job_detail(job)
+    audit.record_finalization(db, job_id, detail="Document finalized.")
+    db.refresh(job)
+    return _build_job_detail(job)
 
 
-@router.get("/jobs/{job_id}/signed")
-def get_signed_file(job_id: str, db: Session = Depends(get_db)):
+@router.get("/jobs/{job_id}/final")
+def get_final_file(job_id: str, db: Session = Depends(get_db)):
     job = db.get(Job, job_id)
     if job is None:
         raise HTTPException(status_code=404, detail="Job not found.")
-    if not job.signed_path:
-        raise HTTPException(status_code=404, detail="This job has not been signed yet.")
+    if job.status != "finalized":
+        raise HTTPException(status_code=404, detail="This job has not been finalized yet.")
 
-    stored_path: Path = config.STORAGE_DIR / job.signed_path
+    stored_path: Path = config.STORAGE_DIR / job.resolved_path
     if not stored_path.is_file():
-        raise HTTPException(status_code=404, detail="Signed file not found.")
+        raise HTTPException(status_code=404, detail="Final file not found.")
 
     return FileResponse(stored_path, media_type="application/pdf")
 
@@ -369,8 +350,8 @@ def _corrections_for_pdf(job: Job, fields: list[Field]) -> list[pdf_resolve.Corr
                 page_index=f.page_index,
                 bbox=bbox,
                 new_value=f.resolved_value,
-                dws_page_width=page_dims["width"],
-                dws_page_height=page_dims["height"],
+                page_width=page_dims["width"],
+                page_height=page_dims["height"],
                 original_value=f.value,
             )
         )
@@ -419,9 +400,9 @@ async def _run_extraction_pipeline(job_id: str):
             audit.record_extraction(session, job_id, detail="Extraction started")
 
             pdf_bytes = (config.STORAGE_DIR / job.stored_path).read_bytes()
-            payload = await nutrient.extract(pdf_bytes)
+            payload = await extraction.extract(pdf_bytes)
             job.raw_extraction = payload
-            rows = nutrient.flatten(payload)
+            rows = extraction.flatten(payload)
             field_objects: dict[str, Field] = {}
             for row in rows:
                 field_obj = Field(job_id=job_id, **row)
@@ -440,7 +421,7 @@ async def _run_extraction_pipeline(job_id: str):
             session.commit()
 
             fields_by_name = {row["name"]: row for row in rows}
-            results = validation.run(fields_by_name)
+            results = validation.run(fields_by_name) + [duplicates.check(session, job, fields_by_name)]
             for result in results:
                 session.add(
                     Validation(
@@ -481,7 +462,7 @@ async def _run_extraction_pipeline(job_id: str):
 
             job.status = "decided"
             session.commit()
-        except nutrient.ExtractionError as exc:
+        except extraction.ExtractionError as exc:
             session.rollback()
             job.status = "error"
             job.error_message = str(exc)
@@ -513,7 +494,7 @@ def _build_job_detail(job: Job) -> schemas.JobDetailOut:
         status=job.status,
         error_message=job.error_message,
         created_at=job.created_at,
-        signed_at=job.signed_at,
+        finalized_at=job.finalized_at,
         fields=job.fields,
         validations=job.validations,
         trust_check=_trust_check_summary(job.fields),

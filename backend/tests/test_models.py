@@ -27,7 +27,7 @@ def test_job_creation(db_session):
     assert fetched.status == "uploaded"
     assert fetched.created_at is not None
     assert fetched.error_message is None
-    assert fetched.signed_path is None
+    assert fetched.resolved_path is None
 
 
 def test_field_creation_and_relationship(db_session):

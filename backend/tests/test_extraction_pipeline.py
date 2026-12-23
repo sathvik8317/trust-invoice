@@ -3,7 +3,7 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from app import nutrient
+from app import extraction
 from app.models import Job
 
 MINIMAL_PDF = b"%PDF-1.4\n%mock pdf content for testing\n%%EOF"
@@ -14,7 +14,7 @@ def _upload(client):
 
 
 def test_successful_extraction_transitions_job_to_decided(client, monkeypatch, real_payload):
-    monkeypatch.setattr(nutrient, "extract", AsyncMock(return_value=real_payload))
+    monkeypatch.setattr(extraction, "extract", AsyncMock(return_value=real_payload))
 
     job_id = _upload(client).json()["job_id"]
 
@@ -24,7 +24,7 @@ def test_successful_extraction_transitions_job_to_decided(client, monkeypatch, r
 
 
 def test_successful_extraction_persists_flattened_fields(client, monkeypatch, real_payload):
-    monkeypatch.setattr(nutrient, "extract", AsyncMock(return_value=real_payload))
+    monkeypatch.setattr(extraction, "extract", AsyncMock(return_value=real_payload))
 
     job_id = _upload(client).json()["job_id"]
 
@@ -37,7 +37,7 @@ def test_successful_extraction_persists_flattened_fields(client, monkeypatch, re
 
 
 def test_successful_extraction_updates_coverage(client, monkeypatch, real_payload):
-    monkeypatch.setattr(nutrient, "extract", AsyncMock(return_value=real_payload))
+    monkeypatch.setattr(extraction, "extract", AsyncMock(return_value=real_payload))
 
     job_id = _upload(client).json()["job_id"]
 
@@ -47,7 +47,7 @@ def test_successful_extraction_updates_coverage(client, monkeypatch, real_payloa
 
 
 def test_raw_extraction_is_persisted_unmodified(client, monkeypatch, real_payload):
-    monkeypatch.setattr(nutrient, "extract", AsyncMock(return_value=real_payload))
+    monkeypatch.setattr(extraction, "extract", AsyncMock(return_value=real_payload))
 
     job_id = _upload(client).json()["job_id"]
 
@@ -61,9 +61,9 @@ def test_raw_extraction_is_persisted_unmodified(client, monkeypatch, real_payloa
 
 def test_failed_extraction_transitions_job_to_error(client, monkeypatch):
     async def failing_extract(pdf_bytes):
-        raise nutrient.ExtractionError("Extraction failed: invalid or missing DWS extraction credentials.")
+        raise extraction.ExtractionError("Extraction failed: invalid or missing DWS extraction credentials.")
 
-    monkeypatch.setattr(nutrient, "extract", failing_extract)
+    monkeypatch.setattr(extraction, "extract", failing_extract)
 
     job_id = _upload(client).json()["job_id"]
 
@@ -75,9 +75,9 @@ def test_failed_extraction_transitions_job_to_error(client, monkeypatch):
 
 def test_failed_extraction_error_message_has_no_filesystem_path(client, monkeypatch):
     async def failing_extract(pdf_bytes):
-        raise nutrient.ExtractionError("Extraction request timed out.")
+        raise extraction.ExtractionError("Extraction request timed out.")
 
-    monkeypatch.setattr(nutrient, "extract", failing_extract)
+    monkeypatch.setattr(extraction, "extract", failing_extract)
 
     job_id = _upload(client).json()["job_id"]
 
@@ -88,7 +88,7 @@ def test_failed_extraction_error_message_has_no_filesystem_path(client, monkeypa
 
 
 def test_extraction_records_audit_events(client, monkeypatch, real_payload):
-    monkeypatch.setattr(nutrient, "extract", AsyncMock(return_value=real_payload))
+    monkeypatch.setattr(extraction, "extract", AsyncMock(return_value=real_payload))
 
     job_id = _upload(client).json()["job_id"]
 
@@ -135,9 +135,9 @@ def test_failure_before_extraction_even_starts_still_marks_job_error(client, mon
 
 def test_failed_extraction_records_audit_event(client, monkeypatch):
     async def failing_extract(pdf_bytes):
-        raise nutrient.ExtractionError("Extraction request timed out.")
+        raise extraction.ExtractionError("Extraction request timed out.")
 
-    monkeypatch.setattr(nutrient, "extract", failing_extract)
+    monkeypatch.setattr(extraction, "extract", failing_extract)
 
     job_id = _upload(client).json()["job_id"]
 
@@ -155,8 +155,8 @@ def test_failed_extraction_records_audit_event(client, monkeypatch):
 # --- Phase 5: validation persistence ---
 
 
-def test_validation_results_are_persisted_for_all_seven_rules(client, monkeypatch, real_payload):
-    monkeypatch.setattr(nutrient, "extract", AsyncMock(return_value=real_payload))
+def test_validation_results_are_persisted_for_all_eight_rules(client, monkeypatch, real_payload):
+    monkeypatch.setattr(extraction, "extract", AsyncMock(return_value=real_payload))
 
     job_id = _upload(client).json()["job_id"]
 
@@ -173,11 +173,12 @@ def test_validation_results_are_persisted_for_all_seven_rules(client, monkeypatc
         "tax_id_format",
         "required_fields_present",
         "date_sane",
+        "duplicate_invoice",
     }
 
 
 def test_clean_invoice_validation_results_are_all_passed(client, monkeypatch, real_payload):
-    monkeypatch.setattr(nutrient, "extract", AsyncMock(return_value=real_payload))
+    monkeypatch.setattr(extraction, "extract", AsyncMock(return_value=real_payload))
 
     job_id = _upload(client).json()["job_id"]
 
@@ -187,7 +188,7 @@ def test_clean_invoice_validation_results_are_all_passed(client, monkeypatch, re
 
 
 def test_validation_records_audit_event(client, monkeypatch, real_payload):
-    monkeypatch.setattr(nutrient, "extract", AsyncMock(return_value=real_payload))
+    monkeypatch.setattr(extraction, "extract", AsyncMock(return_value=real_payload))
 
     job_id = _upload(client).json()["job_id"]
 
@@ -225,7 +226,7 @@ def test_validation_pipeline_persists_failed_skipped_and_passed_results(client, 
             "pages": [{"width": 100, "height": 100}],
         }
     }
-    monkeypatch.setattr(nutrient, "extract", AsyncMock(return_value=broken_payload))
+    monkeypatch.setattr(extraction, "extract", AsyncMock(return_value=broken_payload))
 
     job_id = _upload(client).json()["job_id"]
     job = client.get(f"/api/jobs/{job_id}").json()
@@ -251,7 +252,7 @@ def test_validation_pipeline_persists_failed_skipped_and_passed_results(client, 
 
 
 def test_clean_invoice_all_fields_auto_approved(client, monkeypatch, real_payload):
-    monkeypatch.setattr(nutrient, "extract", AsyncMock(return_value=real_payload))
+    monkeypatch.setattr(extraction, "extract", AsyncMock(return_value=real_payload))
 
     job_id = _upload(client).json()["job_id"]
     job = client.get(f"/api/jobs/{job_id}").json()
@@ -273,7 +274,7 @@ def test_clean_invoice_all_fields_auto_approved(client, monkeypatch, real_payloa
 
 
 def test_decision_audit_event_recorded(client, monkeypatch, real_payload):
-    monkeypatch.setattr(nutrient, "extract", AsyncMock(return_value=real_payload))
+    monkeypatch.setattr(extraction, "extract", AsyncMock(return_value=real_payload))
 
     job_id = _upload(client).json()["job_id"]
 
@@ -315,7 +316,7 @@ def test_broken_invoice_pipeline_blocks_touched_fields_despite_high_confidence(c
             "pages": [{"width": 100, "height": 100}],
         }
     }
-    monkeypatch.setattr(nutrient, "extract", AsyncMock(return_value=broken_payload))
+    monkeypatch.setattr(extraction, "extract", AsyncMock(return_value=broken_payload))
 
     job_id = _upload(client).json()["job_id"]
     job = client.get(f"/api/jobs/{job_id}").json()

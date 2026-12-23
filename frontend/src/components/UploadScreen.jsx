@@ -17,7 +17,7 @@ function validate(file) {
 }
 
 // Entry point: drag/drop + file picker, client-side type/size reject before
-// any DWS call (App Flow Sec 7). onUploaded(jobId, file) -- the file is
+// any processing (App Flow Sec 7). onUploaded(jobId, file) -- the file is
 // kept by App.jsx so a pipeline-stage error can retry without forcing a
 // re-upload (App Flow Journey 3).
 export default function UploadScreen({ onUploaded }) {

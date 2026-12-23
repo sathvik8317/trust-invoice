@@ -13,7 +13,7 @@ const STEPS = [
   { key: "decided", label: "Preparing trust assessment..." },
 ];
 const STEP_ORDER = STEPS.map((s) => s.key);
-const TERMINAL_STATUSES = new Set(["decided", "signed"]);
+const TERMINAL_STATUSES = new Set(["decided", "finalized"]);
 
 // Polls GET /api/jobs/{id} until extraction+validation+decision reach a
 // terminal status, then hands off to App.jsx via onDecided/onError. Field

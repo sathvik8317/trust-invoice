@@ -2,7 +2,7 @@ import { useCallback, useState } from "react";
 import UploadScreen from "./components/UploadScreen.jsx";
 import ProcessingScreen from "./components/ProcessingScreen.jsx";
 import TrustCheckSummary from "./components/TrustCheckSummary.jsx";
-import SignedScreen from "./components/SignedScreen.jsx";
+import FinalizedScreen from "./components/FinalizedScreen.jsx";
 import AuditTrail from "./components/AuditTrail.jsx";
 import ErrorState from "./components/ErrorState.jsx";
 import { uploadInvoice } from "./api.js";
@@ -30,9 +30,9 @@ export default function App() {
     setScreen("summary");
   }, []);
 
-  const handleSigned = useCallback((jobData) => {
+  const handleFinalized = useCallback((jobData) => {
     setJob(jobData);
-    setScreen("signed");
+    setScreen("finalized");
   }, []);
 
   const handleError = useCallback((message) => {
@@ -81,13 +81,13 @@ export default function App() {
           <ProcessingScreen jobId={jobId} onDecided={handleDecided} onError={handleError} />
         )}
         {screen === "summary" && job && (
-          <TrustCheckSummary job={job} onJobUpdated={setJob} onSigned={handleSigned} />
+          <TrustCheckSummary job={job} onJobUpdated={setJob} onFinalized={handleFinalized} />
         )}
-        {screen === "signed" && job && (
-          <SignedScreen job={job} onViewAudit={() => setScreen("audit")} />
+        {screen === "finalized" && job && (
+          <FinalizedScreen job={job} onViewAudit={() => setScreen("audit")} />
         )}
         {screen === "audit" && job && (
-          <AuditTrail jobId={job.id} onBack={() => setScreen("signed")} />
+          <AuditTrail jobId={job.id} onBack={() => setScreen("finalized")} />
         )}
         {screen === "error" && <ErrorState message={errorMessage} onRetry={handleRetry} />}
       </main>

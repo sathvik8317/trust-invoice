@@ -11,14 +11,14 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from app import nutrient
+from app import extraction
 
 MINIMAL_PDF = b"%PDF-1.4\n%mock pdf content for testing\n%%EOF"
 FIXTURES_DIR = Path(__file__).parent / "fixtures"
 
 
 def _upload_and_decide(client, monkeypatch, payload):
-    monkeypatch.setattr(nutrient, "extract", AsyncMock(return_value=payload))
+    monkeypatch.setattr(extraction, "extract", AsyncMock(return_value=payload))
     job_id = client.post(
         "/api/upload", files={"file": ("invoice.pdf", io.BytesIO(MINIMAL_PDF), "application/pdf")}
     ).json()["job_id"]

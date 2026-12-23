@@ -1,5 +1,5 @@
 """Regression tests running the real Phase 7 captured extraction fixtures
-through the actual validation + decision pipeline (nutrient.flatten ->
+through the actual validation + decision pipeline (extraction.flatten ->
 validation.run -> decision.decide). Guards against a future refactor
 silently breaking the mandatory TRD Sec 13 proof or the other fixture
 scenarios -- see samples/README.md for the full evidence report each of
@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 
 from app import decision, validation
-from app.nutrient import flatten
+from app.extraction import flatten
 
 # The missing-field fixture's captured invoice_date, and a "today" strictly
 # before it -- used to pin date_sane's clock in the one test below whose
