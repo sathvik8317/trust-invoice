@@ -22,7 +22,7 @@ from app.extraction_schema import LINE_ITEM_SUBFIELDS, SCHEMA, TOP_LEVEL_SCALAR_
 
 PROMPT = (
     "Extract the invoice fields from the text below. Copy every value exactly as printed; "
-    "do not reformat, calculate or guess. Leave out any field that is not on the invoice.\n\n"
+    "do not reformat, calculate or guess. Use null for a field that is not on the invoice. tax_rate is the printed percentage: 20 for 20%, not 0.2.\n\n"
 )
 
 
@@ -53,7 +53,7 @@ async def _ask_model(text: str, transport) -> dict:
     body = {
         "model": config.OLLAMA_MODEL,
         "messages": [{"role": "user", "content": PROMPT + text}],
-        "format": SCHEMA,
+        "format": _require_all(SCHEMA),
         "stream": False,
         "options": {"temperature": 0},
     }
@@ -74,12 +74,32 @@ async def _ask_model(text: str, transport) -> dict:
         raise ExtractionError(f"Extraction request failed: {exc}") from exc
 
     try:
-        data = json.loads(response.json()["message"]["content"])
+        content = response.json()["message"]["content"]
+        # 2160.0 -> 2160, so values read as printed.
+        data = json.loads(content, parse_float=lambda s: int(float(s)) if float(s).is_integer() else float(s))
     except (ValueError, KeyError, TypeError) as exc:
         raise ExtractionError("Extraction failed: the model did not return valid JSON.") from exc
     if not isinstance(data, dict):
         raise ExtractionError("Extraction failed: the model did not return valid JSON for an invoice.")
-    return {k: v for k, v in data.items() if v not in (None, "")}
+    data = {k: v for k, v in data.items() if v not in (None, "")}
+    # A row with no numbers is a note printed among the items. Kept, it would
+    # make the items-add-up-to-subtotal rule skip.
+    data["line_items"] = [
+        item for item in data.get("line_items") or []
+        if any((item or {}).get(name) is not None for name in LINE_ITEM_SUBFIELDS if name != "description")
+    ]
+    return data
+
+
+def _require_all(schema: dict) -> dict:
+    """A small model skips whatever the schema marks optional, so ask for every
+    field and let it answer null."""
+    if schema["type"] == "object":
+        properties = {name: _require_all(sub) for name, sub in schema["properties"].items()}
+        return schema | {"properties": properties, "required": list(properties)}
+    if schema["type"] == "array":
+        return schema | {"items": _require_all(schema["items"])}
+    return schema | {"type": [schema["type"], "null"]}
 
 
 def _number(word: str) -> Decimal | None:

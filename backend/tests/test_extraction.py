@@ -103,3 +103,41 @@ async def test_ollama_not_running_is_an_error_that_says_so():
 async def test_model_reply_that_is_not_json_is_an_error():
     with pytest.raises(extraction.ExtractionError, match="valid JSON"):
         await _rows("sorry, I cannot")
+
+
+@pytest.mark.anyio
+async def test_the_model_is_made_to_answer_every_field_with_null_allowed():
+    """A small model constrained by a schema skips whatever is optional."""
+    sent = {}
+
+    def capture(request):
+        sent.update(json.loads(request.content))
+        return httpx.Response(200, json={"message": {"content": "{}"}})
+
+    await extraction.extract(_sample(), _transport=httpx.MockTransport(capture))
+
+    schema = sent["format"]
+    item = schema["properties"]["line_items"]["items"]
+    for obj in (schema, item):
+        assert set(obj["required"]) == set(obj["properties"])
+    assert "null" in schema["properties"]["due_date"]["type"]
+    assert "null" in item["properties"]["quantity"]["type"]
+
+
+@pytest.mark.anyio
+async def test_a_line_item_with_no_numbers_is_a_note_not_a_line_item():
+    """Kept, it would switch off the line-items-add-up-to-subtotal rule."""
+    answer = _model_answer()
+    answer["line_items"].append({"description": "Revised per amended contract terms", "line_total": None})
+
+    rows = await _rows(answer)
+
+    assert "line_items[2].line_total" in rows
+    assert "line_items[3].description" not in rows
+
+
+@pytest.mark.anyio
+async def test_whole_amounts_are_not_shown_with_a_trailing_zero():
+    rows = await _rows(_model_answer() | {"total": 2160.0})
+
+    assert rows["total"]["value"] == "2160"

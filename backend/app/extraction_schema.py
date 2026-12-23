@@ -51,7 +51,7 @@ SCHEMA = {
             },
         },
         "subtotal": {"type": "number", "description": "Sum of all line item totals before tax."},
-        "tax_rate": {"type": "number", "description": "The tax rate applied, as printed."},
+        "tax_rate": {"type": "number", "description": "The tax rate as the printed percentage: 20 for 20%, never 0.2."},
         "tax_amount": {"type": "number", "description": "The tax amount charged."},
         "total": {"type": "number", "description": "The final total amount due, including tax."},
         "currency": {
